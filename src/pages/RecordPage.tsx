@@ -52,6 +52,11 @@ export function RecordPage({
 
   useEffect(() => { if (initialPatientId) setPatientId(initialPatientId); }, [initialPatientId]);
   useEffect(() => { if (initialAppointmentId) setAppointmentId(initialAppointmentId); }, [initialAppointmentId]);
+  useEffect(() => {
+    if (!initialAppointmentId) return;
+    const appt = appointments.find((a) => a.id === initialAppointmentId);
+    if (appt?.type) setAppointmentType(appt.type);
+  }, [initialAppointmentId, appointments]);
 
   useEffect(() => {
     function onDocDown(e: MouseEvent) {
