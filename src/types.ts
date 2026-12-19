@@ -1,7 +1,10 @@
+export type Coverage = 'Insurance' | 'Needs review' | 'Self pay' | 'No coverage';
+
 export type Patient = {
   id: string;
   patientId: string; // User-facing numeric identifier, e.g. 0001
   name: string;
+  coverage: Coverage;
   preferredName?: string;
   dob: string;
   phone: string;
@@ -19,6 +22,7 @@ export type NewPatientInput = {
   lastName: string;
   patientId?: string;
   preferredName?: string;
+  coverage?: Coverage;
   dob?: string;
   phone?: string;
   email?: string;

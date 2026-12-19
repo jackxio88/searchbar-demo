@@ -51,7 +51,7 @@ export function PatientsPage({
       })
       .filter((p) => {
         if (!q) return true;
-        return `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.status} ${p.primaryProvider} ${patientIdentifier(p)}`.toLowerCase().includes(q);
+        return `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.status} ${p.coverage} ${p.primaryProvider} ${patientIdentifier(p)}`.toLowerCase().includes(q);
       });
   }, [patients, query, filter]);
 
@@ -80,12 +80,6 @@ export function PatientsPage({
           <p className="page-subtitle">Browse the patient list and open a chart.</p>
         </div>
         <div className="page-header-actions">
-          <div className="search-inline-wrap">
-            <span className="search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            </span>
-            <input className="text-input search-inline" placeholder="Search patients..." value={query} onChange={(e) => setQuery(e.target.value)} />
-          </div>
           <button className="btn-primary" onClick={onCreatePatient}>New patient</button>
         </div>
       </div>
@@ -115,6 +109,15 @@ export function PatientsPage({
               <span className="panel-subtle"> • {filterItems.find((f) => f.id === filter)?.label}</span>
             </div>
             <span className="count-badge">{filtered.length}</span>
+          </div>
+
+          <div className="patient-list-search-row">
+            <div className="search-inline-wrap patient-list-search-wrap">
+              <span className="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              </span>
+              <input className="text-input search-inline" placeholder="Search patients..." value={query} onChange={(e) => setQuery(e.target.value)} />
+            </div>
           </div>
 
           {filtered.length === 0 ? (

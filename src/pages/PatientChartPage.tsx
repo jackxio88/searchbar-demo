@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Appointment, Encounter, Note, Patient } from '../types';
 import { StatusPill } from '../components/StatusPill';
 import { formatDateLong, formatDateShort, formatTime, localDateKey } from '../lib/date';
-import { colorForPatient, displayPatientName, formatPatientId, initials, patientIdentifier } from '../lib/patient';
+import { COVERAGE_OPTIONS, colorForPatient, displayPatientName, formatPatientId, initials, patientIdentifier } from '../lib/patient';
 
 export function PatientChartPage({
   patient,
@@ -83,6 +83,7 @@ export function PatientChartPage({
 
   const chartSections = [
     { id: 'section-profile', label: 'Profile & contacts', count: null as number | null, keywords: 'profile contacts demographics personal info name patient id dob phone email status' },
+    { id: 'section-coverage', label: 'Coverage', count: null as number | null, keywords: 'coverage insurance needs review self pay no coverage billing payment' },
     { id: 'section-encounters', label: 'Encounters', count: patientEncounters.length, keywords: 'encounters visits sessions records' },
     { id: 'section-appointments', label: 'Appointments', count: patientAppointments.length, keywords: 'appointments schedule visits upcoming' },
     { id: 'section-notes', label: 'Notes', count: patientNotes.length, keywords: 'notes documentation summaries' },
@@ -190,6 +191,7 @@ export function PatientChartPage({
                 <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{patient.status}</span></div>
+                <div className="detail-field"><span className="detail-label">Coverage</span><span className="detail-value">{patient.coverage}</span></div>
                 <div className="detail-field"><span className="detail-label">Last visit</span><span className="detail-value">{formatDateShort(patient.lastVisit)}</span></div>
                 <div className="detail-field"><span className="detail-label">Avatar color</span><span className="detail-value"><span className="color-swatch" style={{ backgroundColor: colorForPatient(patient) }} /> {colorForPatient(patient)}</span></div>
               </div>
@@ -208,6 +210,11 @@ export function PatientChartPage({
                     <option value="Inactive">Inactive</option>
                   </select>
                 </label>
+                <label className="field"><span className="field-label">Coverage</span>
+                  <select className="select-input" value={draft.coverage} onChange={(e) => setDraft({ ...draft, coverage: e.target.value as Patient['coverage'] })}>
+                    {COVERAGE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
                 <label className="field"><span className="field-label">Avatar color</span>
                   <div className="color-picker-row">
                     <input className="color-input" type="color" value={draft.avatarColor || colorForPatient(patient)} onChange={(e) => setDraft({ ...draft, avatarColor: e.target.value })} />
@@ -216,6 +223,20 @@ export function PatientChartPage({
                 </label>
               </div>
             )}
+          </section>
+
+          <section className="panel chart-section" id="section-coverage">
+            <div className="panel-header-row">
+              <div>
+                <span className="panel-title">Coverage</span>
+                <span className="panel-subtle"> • Billing and payment arrangement</span>
+              </div>
+            </div>
+            <div className="detail-grid profile-grid">
+              <div className="detail-field"><span className="detail-label">Coverage type</span><span className="detail-value"><StatusPill status={patient.coverage} /></span></div>
+              <div className="detail-field"><span className="detail-label">Patient ID</span><span className="detail-value">{patientIdentifier(patient)}</span></div>
+            </div>
+            <p className="field-hint">Change coverage from Profile & contacts.</p>
           </section>
 
           <section className="panel chart-section" id="section-encounters">

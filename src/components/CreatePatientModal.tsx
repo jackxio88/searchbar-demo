@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type React from 'react';
 import type { NewPatientInput, Patient } from '../types';
-import { AVATAR_COLORS } from '../lib/patient';
+import { AVATAR_COLORS, COVERAGE_OPTIONS } from '../lib/patient';
 import { ModalFrame } from './ModalFrame';
 
 export function CreatePatientModal({
@@ -19,6 +19,7 @@ export function CreatePatientModal({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Patient['status']>('New');
+  const [coverage, setCoverage] = useState<Patient['coverage']>('Needs review');
   const [avatarColor, setAvatarColor] = useState('');
 
   async function submit(e: React.FormEvent) {
@@ -32,6 +33,7 @@ export function CreatePatientModal({
       phone,
       email,
       status,
+      coverage,
       avatarColor: avatarColor || undefined,
     });
   }
@@ -117,6 +119,17 @@ export function CreatePatientModal({
             <option value="New">New</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
+          </select>
+        </label>
+        <label className="field" htmlFor="new-patient-coverage">
+          <span className="field-label">Coverage (optional)</span>
+          <select
+            id="new-patient-coverage"
+            className="select-input"
+            value={coverage}
+            onChange={(e) => setCoverage(e.target.value as Patient['coverage'])}
+          >
+            {COVERAGE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         </label>
         <label className="field" htmlFor="new-patient-avatar-color">

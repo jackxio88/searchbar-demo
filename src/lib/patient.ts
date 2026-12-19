@@ -1,7 +1,8 @@
 /** Patient display and identity helpers. */
-import type { Patient } from '../types';
+import type { Coverage, Patient } from '../types';
 
 export const AVATAR_COLORS = ['#4f8f8b', '#6a8caf', '#8a7ab5', '#c97c7c', '#d2a05f', '#5f9a7a', '#7a8b6f', '#b07c9e'];
+export const COVERAGE_OPTIONS: Coverage[] = ['Insurance', 'Needs review', 'Self pay', 'No coverage'];
 
 export function formatPatientId(value: string) {
   const digits = value.replace(/\D/g, '');
@@ -49,6 +50,7 @@ export function normalizePatient(p: Patient, index = 0): Patient {
   return {
     ...p,
     patientId: formatPatientId(p.patientId || fallbackId) || fallbackId,
+    coverage: p.coverage || 'Needs review',
     preferredName: p.preferredName || '',
     avatarColor: p.avatarColor || AVATAR_COLORS[hashString(p.id || p.name) % AVATAR_COLORS.length],
   };

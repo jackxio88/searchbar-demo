@@ -700,6 +700,10 @@
 .pill-checked-in { background: #eef4fb; color: #4f74a8; border-color: #dbe7f5; }
 .pill-completed { background: #f4f5f6; color: #6e7a85; border-color: #e4e7ea; }
 .pill-neutral { background: #f5f7f7; color: #5f6e7a; border-color: #e6eaeb; }
+.pill-insurance { background: #eaf6f1; color: #2f7a5f; border-color: #d3e9df; }
+.pill-needs-review { background: #fbf5e8; color: #9a6b1f; border-color: #f0e2bf; }
+.pill-self-pay { background: #eef4fb; color: #4f74a8; border-color: #dbe7f5; }
+.pill-no-coverage { background: #f4f5f6; color: #6e7a85; border-color: #e4e7ea; }
 
 /* ==========================================
    Home
@@ -1736,6 +1740,9 @@
   justify-content: center;
 }
 .patient-directory-panel { min-height: 520px; }
+.patient-list-search-row { padding: 14px 20px; border-bottom: 1px solid var(--line-light); }
+.patient-list-search-wrap { width: 100%; }
+.patient-list-search-wrap .search-inline { width: 100%; }
 .panel-subtle { color: #7a8793; font-size: 13px; font-weight: 500; }
 
 .patient-table { width: 100%; }

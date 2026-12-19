@@ -177,6 +177,7 @@ export default function App() {
       id: makeId('p'),
       patientId: formatPatientId(draft.patientId || '') || nextPatientId(data.patients),
       name: fullName,
+      coverage: draft.coverage || 'Needs review',
       preferredName: (draft.preferredName || '').trim(),
       dob: draft.dob || '1990-01-01',
       phone: draft.phone || '',
