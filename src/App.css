@@ -2274,3 +2274,10 @@
 .combo-item-desc { display: block; font-size: 12px; color: #6b7a86; margin-top: 2px; }
 .combo-item-create .combo-item-label { color: #1f5f5c; }
 .combo-empty { padding: 12px 10px; font-size: 13px; color: #71808c; }
+
+/* Record pickers: create action and selected combo value */
+.combo-create-action { padding: 6px 6px 0; border-bottom: 1px solid #e9eeee; }
+.combo-create-action .combo-item { width: 100%; }
+.combo-create-form { display: flex; align-items: center; gap: 8px; padding: 0 10px 10px; }
+.combo-create-form .text-input { flex: 1; min-width: 0; }
+.combo-selected-text { display: flex; flex-direction: column; min-width: 0; }

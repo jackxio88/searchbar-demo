@@ -28,10 +28,15 @@ export function RecordPage({
 }) {
   const [patientId, setPatientId] = useState(initialPatientId || '');
   const [appointmentId, setAppointmentId] = useState(initialAppointmentId || '');
-  const [appointmentType, setAppointmentType] = useState('Follow-up');
+  const [appointmentType, setAppointmentType] = useState('');
   const [patientPickerOpen, setPatientPickerOpen] = useState(false);
   const [patientQuery, setPatientQuery] = useState('');
+  const [createFormOpen, setCreateFormOpen] = useState(false);
+  const [newPatientName, setNewPatientName] = useState('');
+  const [typePickerOpen, setTypePickerOpen] = useState(false);
+  const [typeQuery, setTypeQuery] = useState('');
   const patientPickerRef = useRef<HTMLDivElement | null>(null);
+  const typePickerRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<'idle' | 'recording' | 'recorded' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -49,7 +54,12 @@ export function RecordPage({
 
   useEffect(() => {
     function onDocDown(e: MouseEvent) {
-      if (patientPickerRef.current && !patientPickerRef.current.contains(e.target as Node)) setPatientPickerOpen(false);
+      const t = e.target as Node;
+      if (patientPickerRef.current && !patientPickerRef.current.contains(t)) {
+        setPatientPickerOpen(false);
+        setCreateFormOpen(false);
+      }
+      if (typePickerRef.current && !typePickerRef.current.contains(t)) setTypePickerOpen(false);
     }
     document.addEventListener('mousedown', onDocDown);
     return () => document.removeEventListener('mousedown', onDocDown);
@@ -75,6 +85,27 @@ export function RecordPage({
     const fromData = appointments.map((a) => a.type).filter(Boolean);
     return Array.from(new Set([...base, ...fromData]));
   }, [appointments]);
+
+  const filteredTypes = useMemo(() => {
+    const q = typeQuery.trim().toLowerCase();
+    if (!q) return appointmentTypeOptions;
+    return appointmentTypeOptions.filter((t) => t.toLowerCase().includes(q));
+  }, [appointmentTypeOptions, typeQuery]);
+
+  async function createPatientFromPicker(e: React.FormEvent) {
+    e.preventDefault();
+    const name = newPatientName.trim();
+    if (!name) return;
+    setCreateFormOpen(false);
+    setNewPatientName('');
+    setPatientPickerOpen(false);
+    setPatientQuery('');
+    const id = await onCreatePatient(name, { navigateToChart: false });
+    if (id) {
+      setPatientId(id);
+      setAppointmentId('');
+    }
+  }
 
   useEffect(() => {
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
@@ -221,6 +252,32 @@ export function RecordPage({
                   </button>
                   {patientPickerOpen && (
                     <div className="combo-popover" role="listbox">
+                      <div className="combo-create-action">
+                        <button
+                          type="button"
+                          className="combo-item combo-item-create"
+                          onClick={() => setCreateFormOpen((v) => !v)}
+                        >
+                          <span className="combo-item-icon">+</span>
+                          <span>
+                            <span className="combo-item-label">Create new patient</span>
+                            <span className="combo-item-desc">Add a new patient record</span>
+                          </span>
+                        </button>
+                        {createFormOpen && (
+                          <form className="combo-create-form" onSubmit={createPatientFromPicker}>
+                            <input
+                              className="text-input"
+                              placeholder="Patient name"
+                              value={newPatientName}
+                              onChange={(e) => setNewPatientName(e.target.value)}
+                              autoFocus
+                            />
+                            <button type="submit" className="btn-primary btn-small" disabled={!newPatientName.trim()}>Create</button>
+                            <button type="button" className="btn-ghost btn-small" onClick={() => { setCreateFormOpen(false); setNewPatientName(''); }}>Cancel</button>
+                          </form>
+                        )}
+                      </div>
                       <div className="combo-search-wrap">
                         <input
                           className="text-input combo-search"
@@ -231,19 +288,6 @@ export function RecordPage({
                         />
                       </div>
                       <div className="combo-list">
-                        {patientQuery.trim() && (
-                          <button
-                            type="button"
-                            className="combo-item combo-item-create"
-                            onClick={async () => { const name = patientQuery.trim(); setPatientPickerOpen(false); setPatientQuery(''); const id = await onCreatePatient(name, { navigateToChart: false }); if (id) { setPatientId(id); setAppointmentId(''); } }}
-                          >
-                            <span className="combo-item-icon">+</span>
-                            <span>
-                              <span className="combo-item-label">Create new patient "{patientQuery.trim()}"</span>
-                              <span className="combo-item-desc">Add and select this patient</span>
-                            </span>
-                          </button>
-                        )}
                         {filteredPatients.length === 0 ? (
                           <div className="combo-empty">No patients found.</div>
                         ) : filteredPatients.map((p) => (
@@ -251,7 +295,7 @@ export function RecordPage({
                             type="button"
                             key={p.id}
                             className="combo-item"
-                            onClick={() => { setPatientId(p.id); setAppointmentId(''); setPatientPickerOpen(false); setPatientQuery(''); }}
+                            onClick={() => { setPatientId(p.id); setAppointmentId(''); setPatientPickerOpen(false); setPatientQuery(''); setCreateFormOpen(false); }}
                           >
                             <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
                             <span>
@@ -284,19 +328,69 @@ export function RecordPage({
               </select>
             </label>
 
-            <label className="field">
+            <div className="field" ref={typePickerRef}>
               <span className="field-label">Appointment type</span>
-              <input
-                className="text-input select-large"
-                list="appointment-type-options"
-                value={appointmentType}
-                onChange={(e) => setAppointmentType(e.target.value)}
-                placeholder="Type or choose a visit type..."
-              />
-              <datalist id="appointment-type-options">
-                {appointmentTypeOptions.map((t) => <option key={t} value={t} />)}
-              </datalist>
-            </label>
+              {appointmentType ? (
+                <div className="combo-selected patient-picker-selected">
+                  <span className="combo-selected-text">
+                    <span className="combo-item-label">{appointmentType}</span>
+                    <span className="combo-item-desc">Visit type for this encounter</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="patient-picker-clear"
+                    aria-label="Clear appointment type"
+                    onClick={() => { setAppointmentType(''); setTypeQuery(''); setTypePickerOpen(false); }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <div className="combo-wrap">
+                  <button
+                    type="button"
+                    className="text-input combo-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded={typePickerOpen}
+                    onClick={() => { setTypePickerOpen((o) => !o); }}
+                  >
+                    <span className="combo-placeholder">Select appointment type...</span>
+                    <svg className={`chevron ${typePickerOpen ? 'open' : ''}`} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  {typePickerOpen && (
+                    <div className="combo-popover" role="listbox">
+                      <div className="combo-search-wrap">
+                        <input
+                          className="text-input combo-search"
+                          placeholder="Search visit types..."
+                          value={typeQuery}
+                          onChange={(e) => setTypeQuery(e.target.value)}
+                          autoFocus
+                        />
+                      </div>
+                      <div className="combo-list">
+                        {filteredTypes.length === 0 ? (
+                          <div className="combo-empty">No matching types.</div>
+                        ) : filteredTypes.map((t) => (
+                          <button
+                            type="button"
+                            key={t}
+                            className="combo-item"
+                            onClick={() => { setAppointmentType(t); setTypePickerOpen(false); setTypeQuery(''); }}
+                          >
+                            <span className="combo-item-icon">▦</span>
+                            <span>
+                              <span className="combo-item-label">{t}</span>
+                              <span className="combo-item-desc">Visit type</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {selectedAppointment && (
