@@ -914,6 +914,7 @@ function PatientChartPage({
   const [draft, setDraft] = useState<Patient>(patient);
   const [saving, setSaving] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [sectionQuery, setSectionQuery] = useState('');
   const actionsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => { setDraft(patient); setEditing(false); setActionsOpen(false); }, [patient.id]);
@@ -958,6 +959,15 @@ function PatientChartPage({
   function scrollToSection(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  const chartSections = [
+    { id: 'section-profile', label: 'Profile & contacts', count: null as number | null, keywords: 'profile contacts demographics personal info name dob phone email status' },
+    { id: 'section-encounters', label: 'Encounters', count: patientEncounters.length, keywords: 'encounters visits sessions records' },
+    { id: 'section-appointments', label: 'Appointments', count: patientAppointments.length, keywords: 'appointments schedule visits upcoming' },
+    { id: 'section-notes', label: 'Notes', count: patientNotes.length, keywords: 'notes documentation summaries' },
+  ];
+  const sectionQ = sectionQuery.trim().toLowerCase();
+  const visibleChartSections = chartSections.filter((s) => !sectionQ || `${s.label} ${s.keywords}`.toLowerCase().includes(sectionQ));
 
   return (
     <div className="page patient-chart-page">
@@ -1011,12 +1021,25 @@ function PatientChartPage({
 
       <div className="chart-sections-layout">
         <aside className="panel chart-section-nav">
-          <div className="panel-header-row"><span className="panel-title">On this page</span></div>
+          <div className="panel-header-row"><span className="panel-title">Chart Index</span></div>
+          <div className="chart-index-search-wrap">
+            <input
+              className="text-input chart-index-search"
+              placeholder="Search sections..."
+              value={sectionQuery}
+              onChange={(e) => setSectionQuery(e.target.value)}
+              aria-label="Search chart sections"
+            />
+          </div>
           <div className="chart-section-nav-list">
-            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-profile')}>Profile & contacts</button>
-            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-encounters')}>Encounters <span className="nav-count">{patientEncounters.length}</span></button>
-            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-appointments')}>Appointments <span className="nav-count">{patientAppointments.length}</span></button>
-            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-notes')}>Notes <span className="nav-count">{patientNotes.length}</span></button>
+            {visibleChartSections.length === 0 ? (
+              <div className="chart-index-empty">No matching sections.</div>
+            ) : visibleChartSections.map((s) => (
+              <button key={s.id} className="chart-section-nav-item" onClick={() => scrollToSection(s.id)}>
+                <span>{s.label}</span>
+                {s.count !== null && <span className="nav-count">{s.count}</span>}
+              </button>
+            ))}
           </div>
         </aside>
 

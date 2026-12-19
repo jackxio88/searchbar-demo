@@ -2153,3 +2153,16 @@
   line-height: 1.6;
   font-family: inherit;
 }
+
+/* Chart index search */
+.chart-index-search-wrap { padding: 10px 10px 0; }
+.chart-index-search {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.chart-index-empty {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #71808c;
+}
