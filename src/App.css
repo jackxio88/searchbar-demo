@@ -1491,20 +1491,6 @@
 .modal-subtitle { margin-top: 6px; font-size: 14px; color: #6f7d89; }
 .modal-body { padding: 20px 24px 24px; }
 .floating-search-wrap { padding-bottom: 4px; }
-.floating-hint {
-  margin-top: 14px;
-  font-size: 12px;
-  color: #7a8793;
-}
-.floating-hint kbd {
-  font-family: inherit;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 6px;
-  border: 1px solid #d8e1e1;
-  background: #f7f9f9;
-  color: #55636f;
-}
 
 /* Chatbot drawer */
 .chatbot-drawer {

@@ -486,7 +486,6 @@ export default function App() {
               onSelect={handleSearchSelect}
               onClose={() => setFloatingSearchOpen(false)}
             />
-            <p className="floating-hint">Tip: You can also press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open search.</p>
           </div>
         </ModalFrame>
       )}
