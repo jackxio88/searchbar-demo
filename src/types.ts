@@ -9,7 +9,7 @@ export type Patient = {
   dob: string;
   phone: string;
   email: string;
-  status: 'Active' | 'New' | 'Inactive';
+  status: 'Active' | 'Inactive';
   lastVisit: string;
   primaryProvider: string;
   avatarColor?: string;

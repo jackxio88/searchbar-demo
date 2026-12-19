@@ -84,6 +84,7 @@ index.html               # HTML shell / page title
 - When adding new persisted fields, extend `src/services/backend.ts` and keep the UI talking to that service layer.
 - Patients have a user-facing numeric `patientId` (e.g. `0001`); the internal `id` remains the key used by appointments/encounters/notes. Use `patientId` instead of DOB for partial identification in search and lists.
 - Patient coverage is one of `Insurance`, `Needs review`, `Self pay`, or `No coverage`; keep this value in sync across mock data, the patient chart, and new patient creation.
+- Patient status is only `Active` or `Inactive` (no `New`); normalize older mock/persisted values to `Active`.
 
 ## UI/behavior notes
 

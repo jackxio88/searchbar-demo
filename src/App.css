@@ -181,6 +181,9 @@
   text-align: left;
 }
 .menu-item:hover { background: #f5f9f8; }
+.menu-item.danger .menu-item-label { color: #a83a3a; }
+.menu-item.danger .menu-item-icon { background: #fdeeee; color: #a83a3a; }
+.menu-item.danger:hover { background: #fff5f5; }
 .menu-item-icon {
   width: 28px;
   height: 28px;
@@ -693,7 +696,6 @@
   border: 1px solid transparent;
 }
 .pill-active { background: #eaf6f1; color: #2f7a5f; border-color: #d3e9df; }
-.pill-new { background: #eef4fb; color: #4f74a8; border-color: #dbe7f5; }
 .pill-inactive { background: #f4f5f6; color: #6e7a85; border-color: #e4e7ea; }
 .pill-confirmed { background: #eaf6f1; color: #2f7a5f; border-color: #d3e9df; }
 .pill-pending { background: #fbf5e8; color: #9a6b1f; border-color: #f0e2bf; }

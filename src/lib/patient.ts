@@ -51,6 +51,7 @@ export function normalizePatient(p: Patient, index = 0): Patient {
     ...p,
     patientId: formatPatientId(p.patientId || fallbackId) || fallbackId,
     coverage: p.coverage || 'Needs review',
+    status: p.status === 'Inactive' ? 'Inactive' : 'Active',
     preferredName: p.preferredName || '',
     avatarColor: p.avatarColor || AVATAR_COLORS[hashString(p.id || p.name) % AVATAR_COLORS.length],
   };

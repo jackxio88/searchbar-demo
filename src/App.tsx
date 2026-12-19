@@ -16,6 +16,7 @@ import { SearchBox } from './components/SearchBox';
 import type { SearchBoxHandle, SearchSelection } from './components/SearchBox';
 import { ChatbotPanel } from './components/ChatbotPanel';
 import { AccountSettings } from './components/AccountSettings';
+import { CreatePatientModal } from './components/CreatePatientModal';
 import { ModalFrame } from './components/ModalFrame';
 import { HomePage } from './pages/HomePage';
 import { SchedulePage } from './pages/SchedulePage';
@@ -31,6 +32,7 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [docMenuOpen, setDocMenuOpen] = useState(false);
   const [floatingSearchOpen, setFloatingSearchOpen] = useState(false);
+  const [createPatientModalOpen, setCreatePatientModalOpen] = useState(false);
   const [chatbotOpen, setChatbotOpen] = useState(false);
   const [chatbotQuery, setChatbotQuery] = useState('');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
@@ -75,11 +77,13 @@ export default function App() {
       const hasStoredAppointments = Array.isArray(storedAppointments);
       const seededAppointments = hasStoredAppointments ? (storedAppointments as Appointment[]) : seedAppointmentsFromToday(base.appointments, todayKey);
 
+      const mergedPatients = normalizeData({ ...base, patients: (storedPatients && Array.isArray(storedPatients) ? storedPatients : base.patients) }).patients;
       const merged: AppData = {
         ...base,
-        patients: normalizeData({ ...base, patients: (storedPatients && Array.isArray(storedPatients) ? storedPatients : base.patients) }).patients,
+        patients: mergedPatients,
         appointments: seededAppointments,
         encounters: storedEncounters && Array.isArray(storedEncounters) ? storedEncounters : (base.encounters || []),
+        notes: base.notes.filter((n) => mergedPatients.some((p) => p.id === n.patientId)),
       };
       if (!hasStoredAppointments) {
         await saveAppointments(seededAppointments);
@@ -182,7 +186,7 @@ export default function App() {
       dob: draft.dob || '1990-01-01',
       phone: draft.phone || '',
       email: draft.email || '',
-      status: draft.status || 'New',
+      status: draft.status || 'Active',
       lastVisit: date,
       primaryProvider: 'Practice',
       avatarColor: draft.avatarColor || AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
@@ -208,6 +212,34 @@ export default function App() {
     const nextNotes = data.notes.map((n) => (n.patientId === patient.id ? { ...n, patientName: patient.name } : n));
     setData((d) => ({ ...d, patients: nextPatients, appointments: nextAppointments, notes: nextNotes }));
     await Promise.all([savePatients(nextPatients), saveAppointments(nextAppointments)]);
+  }
+
+  async function handleSetPatientStatus(patientId: string, status: Patient['status']) {
+    const nextPatients = data.patients.map((p) => (p.id === patientId ? { ...p, status } : p));
+    setData((d) => ({ ...d, patients: nextPatients }));
+    await savePatients(nextPatients);
+  }
+
+  async function handleDeletePatient(patientId: string) {
+    const nextPatients = data.patients.filter((p) => p.id !== patientId);
+    const nextAppointments = data.appointments.filter((a) => a.patientId !== patientId);
+    const nextEncounters = data.encounters.filter((e) => e.patientId !== patientId);
+    const nextNotes = data.notes.filter((n) => n.patientId !== patientId);
+    setData((d) => ({
+      ...d,
+      patients: nextPatients,
+      appointments: nextAppointments,
+      encounters: nextEncounters,
+      notes: nextNotes,
+    }));
+    setSelectedPatientId(null);
+    setRecordContext({ patientId: null, appointmentId: null });
+    await Promise.all([
+      savePatients(nextPatients),
+      saveAppointments(nextAppointments),
+      saveEncounters(nextEncounters),
+    ]);
+    navigate('patients');
   }
 
   async function handleCreateAppointment(input: Omit<Appointment, 'id' | 'patientName'>) {
@@ -399,7 +431,7 @@ export default function App() {
             patients={data.patients}
             appointments={data.appointments}
             onOpenPatient={(id: string) => { setSelectedPatientId(id); navigate('patient-chart'); }}
-            onCreatePatient={() => void handleCreatePatient('New patient')}
+            onCreatePatient={() => setCreatePatientModalOpen(true)}
           />
         )}
         {page === 'patient-chart' && selectedPatient && (
@@ -410,6 +442,8 @@ export default function App() {
             notes={data.notes}
             onBack={() => navigate('patients')}
             onSavePatient={handleSavePatient}
+            onSetPatientStatus={handleSetPatientStatus}
+            onDeletePatient={handleDeletePatient}
             onOpenRecord={openRecordForPatient}
             onOpenRecordForAppointment={openRecordForAppointment}
             onScheduleAppointment={(patientId: string) => { setSelectedPatientId(patientId); setScheduleDraftDate(localDateKey(new Date())); navigate('schedule'); }}
@@ -458,6 +492,16 @@ export default function App() {
       )}
 
       {chatbotOpen && <ChatbotPanel query={chatbotQuery} onClose={() => setChatbotOpen(false)} />}
+
+      {createPatientModalOpen && (
+        <CreatePatientModal
+          onClose={() => setCreatePatientModalOpen(false)}
+          onSubmit={async (input) => {
+            await handleCreatePatient(input);
+            setCreatePatientModalOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

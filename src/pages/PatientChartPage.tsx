@@ -12,6 +12,8 @@ export function PatientChartPage({
   notes,
   onBack,
   onSavePatient,
+  onSetPatientStatus,
+  onDeletePatient,
   onOpenRecord,
   onOpenRecordForAppointment,
   onScheduleAppointment,
@@ -22,6 +24,8 @@ export function PatientChartPage({
   notes: Note[];
   onBack: () => void;
   onSavePatient: (patient: Patient) => Promise<void>;
+  onSetPatientStatus: (patientId: string, status: Patient['status']) => Promise<void>;
+  onDeletePatient: (patientId: string) => Promise<void>;
   onOpenRecord: (patientId: string) => void;
   onOpenRecordForAppointment: (appointmentId: string) => void;
   onScheduleAppointment: (patientId: string) => void;
@@ -136,6 +140,26 @@ export function PatientChartPage({
                   <span className="menu-item-desc">Start a visit recording for this patient</span>
                 </span>
               </button>
+              <button role="menuitem" className="menu-item" onClick={() => {
+                void onSetPatientStatus(patient.id, patient.status === 'Active' ? 'Inactive' : 'Active');
+                setActionsOpen(false);
+              }}>
+                <span className="menu-item-icon">{patient.status === 'Active' ? '⊘' : '✓'}</span>
+                <span>
+                  <span className="menu-item-label">Mark {patient.status === 'Active' ? 'inactive' : 'active'}</span>
+                  <span className="menu-item-desc">Update this patient's status</span>
+                </span>
+              </button>
+              <button role="menuitem" className="menu-item danger" onClick={() => {
+                if (window.confirm(`Delete ${patient.name} and all related records?`)) void onDeletePatient(patient.id);
+                setActionsOpen(false);
+              }}>
+                <span className="menu-item-icon">×</span>
+                <span>
+                  <span className="menu-item-label">Delete patient</span>
+                  <span className="menu-item-desc">Remove this patient and related records</span>
+                </span>
+              </button>
             </div>
           )}
         </div>
@@ -206,7 +230,6 @@ export function PatientChartPage({
                 <label className="field"><span className="field-label">Status</span>
                   <select className="select-input" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Patient['status'] })}>
                     <option value="Active">Active</option>
-                    <option value="New">New</option>
                     <option value="Inactive">Inactive</option>
                   </select>
                 </label>

@@ -18,7 +18,7 @@ export function CreatePatientModal({
   const [dob, setDob] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<Patient['status']>('New');
+  const [status, setStatus] = useState<Patient['status']>('Active');
   const [coverage, setCoverage] = useState<Patient['coverage']>('Needs review');
   const [avatarColor, setAvatarColor] = useState('');
 
@@ -116,7 +116,6 @@ export function CreatePatientModal({
             value={status}
             onChange={(e) => setStatus(e.target.value as Patient['status'])}
           >
-            <option value="New">New</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>

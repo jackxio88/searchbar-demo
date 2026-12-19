@@ -5,7 +5,7 @@ import { StatusPill } from '../components/StatusPill';
 import { formatDateShort, formatTime } from '../lib/date';
 import { colorForPatient, displayPatientName, fullNameSort, initials, patientIdentifier } from '../lib/patient';
 
-type PatientFilter = 'all' | 'active' | 'new' | 'inactive' | 'recent';
+type PatientFilter = 'all' | 'active' | 'inactive' | 'recent';
 
 export function PatientsPage({
   patients,
@@ -28,7 +28,6 @@ export function PatientsPage({
     return {
       all: patients.length,
       active: patients.filter((p) => p.status === 'Active').length,
-      new: patients.filter((p) => p.status === 'New').length,
       inactive: patients.filter((p) => p.status === 'Inactive').length,
       recent: patients.filter((p) => new Date(p.lastVisit + 'T00:00:00') >= recentCutoff).length,
     };
@@ -44,7 +43,6 @@ export function PatientsPage({
       .sort(fullNameSort)
       .filter((p) => {
         if (filter === 'active') return p.status === 'Active';
-        if (filter === 'new') return p.status === 'New';
         if (filter === 'inactive') return p.status === 'Inactive';
         if (filter === 'recent') return new Date(p.lastVisit + 'T00:00:00') >= recentCutoff;
         return true;
@@ -67,7 +65,6 @@ export function PatientsPage({
   const filterItems: { id: PatientFilter; label: string; count: number; note: string }[] = [
     { id: 'all', label: 'All patients', count: counts.all, note: 'Everyone in the practice' },
     { id: 'active', label: 'Active', count: counts.active, note: 'Currently active patients' },
-    { id: 'new', label: 'New', count: counts.new, note: 'Recently added patients' },
     { id: 'inactive', label: 'Inactive', count: counts.inactive, note: 'No longer active' },
     { id: 'recent', label: 'Seen in last 30 days', count: counts.recent, note: 'Recent visits' },
   ];
