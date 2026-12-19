@@ -82,6 +82,7 @@ index.html           # HTML shell / page title
 - Prefer small, readable components and plain React state.
 - Keep styling consistent with the existing calm clinical visual language (teal accent, red for Record).
 - Preserve accessibility basics: labeled inputs/buttons, keyboard support for search (arrows/enter/escape), visible focus states.
+- **Commit changes on completion** (do not leave finished work uncommitted). Use clear commit messages.
 
 ## Verification checklist
 

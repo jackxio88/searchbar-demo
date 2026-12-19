@@ -123,6 +123,8 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  const modKeyLabel = isMac ? '⌘K' : 'Ctrl K';
 
   useImperativeHandle(ref, () => ({
     focus() {
@@ -181,6 +183,10 @@ const SearchBox = forwardRef<SearchBoxHandle, {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIndex((i) => Math.max(i - 1, 0)); }
     else if (e.key === 'Enter') { if (open && rows[activeIndex]) { e.preventDefault(); pick(rows[activeIndex].payload); } }
     else if (e.key === 'Escape') { if (variant === 'floating') onClose?.(); else setOpen(false); }
+    else if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (showDropdown && idx < rows.length) { e.preventDefault(); pick(rows[idx].payload); }
+    }
   }
 
   const showDropdown = variant === 'floating' ? true : open;
@@ -204,7 +210,9 @@ const SearchBox = forwardRef<SearchBoxHandle, {
           aria-haspopup="listbox"
         />
         {query && <button className="search-clear" aria-label="Clear search" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>×</button>}
-        {variant === 'floating' && <button className="search-close" aria-label="Close search" onClick={onClose}>Esc</button>}
+        <span className="search-kbd-hint" aria-hidden="true">
+          <kbd>{variant === 'floating' ? 'Esc' : modKeyLabel}</kbd>
+        </span>
       </div>
 
       {showDropdown && (
@@ -215,6 +223,7 @@ const SearchBox = forwardRef<SearchBoxHandle, {
               {actionMatches.map((a) => {
                 const row = rows.find((r) => r.key === `a-${a.id}`)!;
                 const idx = rows.indexOf(row);
+                const shortcut = idx < 9 ? String(idx + 1) : null;
                 return (
                   <button key={a.id} role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
                     onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
@@ -222,6 +231,10 @@ const SearchBox = forwardRef<SearchBoxHandle, {
                     <span className="row-body">
                       <span className="row-label">{a.label}</span>
                       <span className="row-desc">{a.description}</span>
+                    </span>
+                    <span className="row-shortcut">
+                      {shortcut && <kbd>{shortcut}</kbd>}
+                      {idx === activeIndex && <kbd>↵</kbd>}
                     </span>
                   </button>
                 );
@@ -235,6 +248,7 @@ const SearchBox = forwardRef<SearchBoxHandle, {
               {patientMatches.map((p) => {
                 const row = rows.find((r) => r.key === `p-${p.id}`)!;
                 const idx = rows.indexOf(row);
+                const shortcut = idx < 9 ? String(idx + 1) : null;
                 return (
                   <button key={p.id} role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
                     onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
@@ -244,6 +258,10 @@ const SearchBox = forwardRef<SearchBoxHandle, {
                       <span className="row-desc">DOB {formatDateShort(p.dob)} • {p.phone}</span>
                     </span>
                     <span className={`pill pill-${p.status.toLowerCase()}`}>{p.status}</span>
+                    <span className="row-shortcut">
+                      {shortcut && <kbd>{shortcut}</kbd>}
+                      {idx === activeIndex && <kbd>↵</kbd>}
+                    </span>
                   </button>
                 );
               })}
@@ -255,6 +273,7 @@ const SearchBox = forwardRef<SearchBoxHandle, {
             {(() => {
               const row = rows.find((r) => r.key === 'chatbot')!;
               const idx = rows.indexOf(row);
+              const shortcut = idx < 9 ? String(idx + 1) : null;
               return (
                 <button role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
                   onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
@@ -262,6 +281,10 @@ const SearchBox = forwardRef<SearchBoxHandle, {
                   <span className="row-body">
                     <span className="row-label">{row.label}</span>
                     <span className="row-desc">{row.description}</span>
+                  </span>
+                  <span className="row-shortcut">
+                    {shortcut && <kbd>{shortcut}</kbd>}
+                    {idx === activeIndex && <kbd>↵</kbd>}
                   </span>
                 </button>
               );
@@ -271,6 +294,13 @@ const SearchBox = forwardRef<SearchBoxHandle, {
           {actionMatches.length === 0 && patientMatches.length === 0 && (
             <div className="search-empty">No matching actions or patients. You can still ask Chatbot.</div>
           )}
+
+          <div className="search-footer">
+            <span className="search-footer-hint"><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+            <span className="search-footer-hint"><kbd>↵</kbd> to open</span>
+            <span className="search-footer-hint"><kbd>1</kbd>-<kbd>9</kbd> to pick</span>
+            <span className="search-footer-hint"><kbd>Esc</kbd> to close</span>
+          </div>
         </div>
       )}
     </div>
