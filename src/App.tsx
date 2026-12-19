@@ -13,16 +13,18 @@ import {
   updateAccount,
 } from './services/backend';
 
+const AVATAR_COLORS = ['#4f8f8b', '#6a8caf', '#8a7ab5', '#c97c7c', '#d2a05f', '#5f9a7a', '#7a8b6f', '#b07c9e'];
+
 const FALLBACK_DATA: AppData = {
   patients: [
-    { id: 'p1', name: 'Avery Johnson', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel' },
-    { id: 'p2', name: 'Benjamin Lee', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter' },
-    { id: 'p3', name: 'Carla Mendes', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel' },
-    { id: 'p4', name: 'David Nguyen', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez' },
-    { id: 'p5', name: 'Elena Park', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter' },
-    { id: 'p6', name: 'Frank Osei', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez' },
-    { id: 'p7', name: 'Grace Kim', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel' },
-    { id: 'p8', name: 'Henry Walsh', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter' },
+    { id: 'p1', name: 'Avery Johnson', preferredName: 'Avery', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[0] },
+    { id: 'p2', name: 'Benjamin Lee', preferredName: 'Ben', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[1] },
+    { id: 'p3', name: 'Carla Mendes', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[2] },
+    { id: 'p4', name: 'David Nguyen', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[3] },
+    { id: 'p5', name: 'Elena Park', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[4] },
+    { id: 'p6', name: 'Frank Osei', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[5] },
+    { id: 'p7', name: 'Grace Kim', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[6] },
+    { id: 'p8', name: 'Henry Walsh', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[7] },
   ],
   appointments: [
     { id: 'a1', patientId: 'p1', patientName: 'Avery Johnson', date: '2026-05-14', time: '09:00', durationMin: 30, type: 'Follow-up', provider: 'Dr. Maya Patel', status: 'Confirmed', encounterId: 'e1' },
@@ -94,20 +96,68 @@ function buildCalendar(year: number, month: number) {
 function initials(name: string) {
   return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'U';
 }
+function displayPatientName(p: Patient) {
+  return p.preferredName?.trim() ? `${p.name} (${p.preferredName})` : p.name;
+}
 function fullNameSort(a: Patient, b: Patient) { return a.name.localeCompare(b.name); }
 function nowParts() {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
+function localDateKey(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function addDays(dateKey: string, days: number) {
+  const d = new Date(dateKey + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return localDateKey(d);
+}
 function makeId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+function hashString(str: string) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+function colorForPatient(p: Patient) {
+  if (p.avatarColor) return p.avatarColor;
+  return AVATAR_COLORS[hashString(p.id || p.name) % AVATAR_COLORS.length];
+}
+function normalizePatient(p: Patient): Patient {
+  return {
+    ...p,
+    preferredName: p.preferredName?.trim() || '',
+    avatarColor: p.avatarColor || AVATAR_COLORS[hashString(p.id || p.name) % AVATAR_COLORS.length],
+  };
+}
+function normalizeData(data: AppData): AppData {
+  return {
+    ...data,
+    patients: (data.patients || []).map(normalizePatient),
+    appointments: data.appointments || [],
+    notes: data.notes || [],
+    encounters: data.encounters || [],
+  };
+}
+function seedAppointmentsFromToday(appts: Appointment[], todayKey: string) {
+  if (appts.length === 0) return appts;
+  const minDate = appts.reduce((min, a) => (a.date < min ? a.date : min), appts[0].date);
+  const anchor = new Date(minDate + 'T00:00:00');
+  const today = new Date(todayKey + 'T00:00:00');
+  const diffDays = Math.round((today.getTime() - anchor.getTime()) / 86400000);
+  return appts.map((a) => ({ ...a, date: addDays(a.date, diffDays) }));
 }
 
 type SearchSelection =
   | { kind: 'action'; page: Page }
   | { kind: 'patient'; patientId: string }
-  | { kind: 'chatbot'; query: string };
+  | { kind: 'chatbot'; query: string }
+  | { kind: 'create-patient'; name: string }
+  | { kind: 'schedule-appointment' }
+  | { kind: 'record-visit' };
 
 export type SearchBoxHandle = { focus: () => void };
 
@@ -115,9 +165,11 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   variant: 'hero' | 'floating';
   patients: Patient[];
   autoFocus?: boolean;
+  page: Page;
+  contextPatient?: Patient | null;
   onSelect: (sel: SearchSelection) => void;
   onClose?: () => void;
-}>(function SearchBox({ variant, patients, autoFocus, onSelect, onClose }, ref) {
+}>(function SearchBox({ variant, patients, autoFocus, page, contextPatient, onSelect, onClose }, ref) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -142,16 +194,46 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   const patientMatches = useMemo(() => {
     if (!q) return [] as Patient[];
     return patients.filter((p) => {
-      const hay = `${p.name} ${p.email} ${p.phone} ${p.dob}`.toLowerCase();
+      const hay = `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.dob}`.toLowerCase();
       return hay.includes(q);
     }).slice(0, 5);
   }, [patients, q]);
 
-  type Row = { key: string; label: string; description: string; icon: string; kind: 'action' | 'patient' | 'chatbot'; payload: SearchSelection };
+  const contextualActions = useMemo(() => {
+    if (page === 'patient-chart' && contextPatient) {
+      const items = [
+        { id: 'ctx-schedule', label: 'Schedule appointment', description: `For ${contextPatient.name}`, icon: '▦', payload: { kind: 'schedule-appointment' } as SearchSelection, keywords: 'schedule appointment book visit' },
+        { id: 'ctx-record', label: 'Record visit', description: `For ${contextPatient.name}`, icon: '●', payload: { kind: 'record-visit' } as SearchSelection, keywords: 'record visit session encounter' },
+      ];
+      if (!q) return items;
+      return items.filter((i) => `${i.label} ${i.description} ${i.keywords}`.toLowerCase().includes(q));
+    }
+    return [];
+  }, [q, page, contextPatient]);
+
+  const canCreatePatient = useMemo(() => {
+    const raw = query.trim();
+    if (!raw) return false;
+    if (raw.includes('?')) return false;
+    const words = raw.split(/\s+/).filter(Boolean);
+    if (words.length === 0 || words.length > 3) return false;
+    const first = words[0].toLowerCase();
+    if (['who', 'what', 'where', 'when', 'why', 'how'].includes(first)) return false;
+    // avoid duplicate when an exact patient name match already exists
+    const exists = patients.some((p) => p.name.toLowerCase() === raw.toLowerCase() || (p.preferredName || '').toLowerCase() === raw.toLowerCase());
+    return !exists;
+  }, [query, patients]);
+
+  type Row = { key: string; label: string; description: string; icon: string; kind: 'action' | 'patient' | 'chatbot' | 'create'; payload: SearchSelection; section: 'context' | 'actions' | 'patients' | 'create' | 'chatbot' };
   const rows: Row[] = [];
-  actionMatches.forEach((a) => rows.push({ key: `a-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: { kind: 'action', page: a.page } }));
-  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: p.name, description: `${p.status} patient • ${p.primaryProvider}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id } }));
-  rows.push({ key: 'chatbot', label: query.trim() ? `Ask Chatbot: "${query.trim()}"` : 'Ask Chatbot anything', description: 'Get help with a question (demo stub)', icon: '✦', kind: 'chatbot', payload: { kind: 'chatbot', query: query.trim() } });
+  contextualActions.forEach((a) => rows.push({ key: `ctx-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: a.payload, section: 'context' }));
+  actionMatches.forEach((a) => rows.push({ key: `a-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: { kind: 'action', page: a.page }, section: 'actions' }));
+  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • ${p.primaryProvider}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
+  if (canCreatePatient) {
+    const name = query.trim();
+    rows.push({ key: `create-${name.toLowerCase()}`, label: `Create new patient "${name}"`, description: 'Add a new patient record', icon: '+', kind: 'create', payload: { kind: 'create-patient', name }, section: 'create' });
+  }
+  rows.push({ key: 'chatbot', label: query.trim() ? `Ask Chatbot: "${query.trim()}"` : 'Ask Chatbot anything', description: 'Get help with a question (demo stub)', icon: '✦', kind: 'chatbot', payload: { kind: 'chatbot', query: query.trim() }, section: 'chatbot' });
 
   useEffect(() => { setActiveIndex(0); }, [query, open]);
 
@@ -192,6 +274,39 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   }
 
   const showDropdown = variant === 'floating' ? true : open;
+  const contextRows = rows.filter((r) => r.section === 'context');
+  const actionRows = rows.filter((r) => r.section === 'actions');
+  const patientRows = rows.filter((r) => r.section === 'patients');
+  const createRows = rows.filter((r) => r.section === 'create');
+  const chatbotRows = rows.filter((r) => r.section === 'chatbot');
+
+  const renderRow = (row: Row) => {
+    const idx = rows.indexOf(row);
+    const shortcut = idx < 9 ? String(idx + 1) : null;
+    return (
+      <button key={row.key} role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
+        onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
+        {row.kind === 'patient' ? (() => {
+          const p = patients.find((pp) => pp.id === (row.payload as any).patientId);
+          return <span className="row-icon avatar-icon avatar-fill" style={{ backgroundColor: p ? colorForPatient(p) : '#7a8b99' }}>{row.icon}</span>;
+        })() : (
+          <span className={`row-icon ${row.kind === 'chatbot' ? 'chatbot-icon' : 'action-icon'}`}>{row.icon}</span>
+        )}
+        <span className="row-body">
+          <span className="row-label">{row.label}</span>
+          <span className="row-desc">{row.description}</span>
+        </span>
+        {row.kind === 'patient' && (() => {
+          const p = patients.find((pp) => pp.id === (row.payload as any).patientId);
+          return p ? <span className={`pill pill-${p.status.toLowerCase()}`}>{p.status}</span> : null;
+        })()}
+        <span className="row-shortcut">
+          <span className="kbd-slot">{idx === activeIndex ? <kbd>↵</kbd> : <span className="kbd-placeholder" />}</span>
+          <span className="kbd-slot">{shortcut ? <kbd>{shortcut}</kbd> : <span className="kbd-placeholder" />}</span>
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div className={`searchbox searchbox-${variant}`} ref={rootRef}>
@@ -219,81 +334,42 @@ const SearchBox = forwardRef<SearchBoxHandle, {
 
       {showDropdown && (
         <div className="search-dropdown" role="listbox">
-          {actionMatches.length > 0 && (
+          {contextRows.length > 0 && (
+            <div className="search-section">
+              <div className="search-section-title">{page === 'patient-chart' ? 'Patient Actions' : 'This page'}</div>
+              {contextRows.map(renderRow)}
+            </div>
+          )}
+
+          {actionRows.length > 0 && (
             <div className="search-section">
               <div className="search-section-title">Actions</div>
-              {actionMatches.map((a) => {
-                const row = rows.find((r) => r.key === `a-${a.id}`)!;
-                const idx = rows.indexOf(row);
-                const shortcut = idx < 9 ? String(idx + 1) : null;
-                return (
-                  <button key={a.id} role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
-                    onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
-                    <span className="row-icon action-icon">{a.icon}</span>
-                    <span className="row-body">
-                      <span className="row-label">{a.label}</span>
-                      <span className="row-desc">{a.description}</span>
-                    </span>
-                    <span className="row-shortcut">
-                      {shortcut && <kbd>{shortcut}</kbd>}
-                      {idx === activeIndex && <kbd>↵</kbd>}
-                    </span>
-                  </button>
-                );
-              })}
+              {actionRows.map(renderRow)}
             </div>
           )}
 
-          {patientMatches.length > 0 && (
+          {patientRows.length > 0 && (
             <div className="search-section">
               <div className="search-section-title">Patients</div>
-              {patientMatches.map((p) => {
-                const row = rows.find((r) => r.key === `p-${p.id}`)!;
-                const idx = rows.indexOf(row);
-                const shortcut = idx < 9 ? String(idx + 1) : null;
-                return (
-                  <button key={p.id} role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
-                    onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
-                    <span className="row-icon avatar-icon">{initials(p.name)}</span>
-                    <span className="row-body">
-                      <span className="row-label">{p.name}</span>
-                      <span className="row-desc">DOB {formatDateShort(p.dob)} • {p.phone}</span>
-                    </span>
-                    <span className={`pill pill-${p.status.toLowerCase()}`}>{p.status}</span>
-                    <span className="row-shortcut">
-                      {shortcut && <kbd>{shortcut}</kbd>}
-                      {idx === activeIndex && <kbd>↵</kbd>}
-                    </span>
-                  </button>
-                );
-              })}
+              {patientRows.map(renderRow)}
             </div>
           )}
 
-          <div className="search-section">
-            <div className="search-section-title">Chatbot</div>
-            {(() => {
-              const row = rows.find((r) => r.key === 'chatbot')!;
-              const idx = rows.indexOf(row);
-              const shortcut = idx < 9 ? String(idx + 1) : null;
-              return (
-                <button role="option" aria-selected={idx === activeIndex} className={`search-row ${idx === activeIndex ? 'active' : ''}`}
-                  onMouseEnter={() => setActiveIndex(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(row.payload)}>
-                  <span className="row-icon chatbot-icon">✦</span>
-                  <span className="row-body">
-                    <span className="row-label">{row.label}</span>
-                    <span className="row-desc">{row.description}</span>
-                  </span>
-                  <span className="row-shortcut">
-                    {shortcut && <kbd>{shortcut}</kbd>}
-                    {idx === activeIndex && <kbd>↵</kbd>}
-                  </span>
-                </button>
-              );
-            })()}
-          </div>
+          {createRows.length > 0 && (
+            <div className="search-section">
+              <div className="search-section-title">Create</div>
+              {createRows.map(renderRow)}
+            </div>
+          )}
 
-          {actionMatches.length === 0 && patientMatches.length === 0 && (
+          {chatbotRows.length > 0 && (
+            <div className="search-section">
+              <div className="search-section-title">Chatbot</div>
+              {chatbotRows.map(renderRow)}
+            </div>
+          )}
+
+          {actionRows.length === 0 && patientRows.length === 0 && contextRows.length === 0 && createRows.length === 0 && (
             <div className="search-empty">No matching actions or patients. You can still ask Chatbot.</div>
           )}
 
@@ -371,8 +447,9 @@ function ChatbotPanel({ query, onClose }: { query: string; onClose: () => void }
   );
 }
 
-function AccountSettings({ account, onSave, onReset, onClose }: { account: Account; onSave: (name: string) => void; onReset: () => void; onClose: () => void; }) {
+function AccountSettings({ account, onSave, onReset, onClose }: { account: Account; onSave: (account: Account) => void; onReset: () => void; onClose: () => void; }) {
   const [name, setName] = useState(account.displayName);
+  const [practiceName, setPracticeName] = useState(account.practiceName);
   return (
     <div className="account-popover" role="dialog" aria-label="Account settings">
       <div className="account-popover-header">
@@ -384,18 +461,23 @@ function AccountSettings({ account, onSave, onReset, onClose }: { account: Accou
       <label className="field-label" htmlFor="displayName">Display name</label>
       <input id="displayName" className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
       <p className="field-hint">This name is shown on your home greeting.</p>
+
+      <label className="field-label" htmlFor="practiceName" style={{ marginTop: 12, display: 'block' }}>Practice name</label>
+      <input id="practiceName" className="text-input" value={practiceName} onChange={(e) => setPracticeName(e.target.value)} placeholder="Practice name" />
+      <p className="field-hint">Shown on the home page and workspace.</p>
+
       <div className="account-actions">
-        <button className="btn-primary" onClick={() => { onSave(name); onClose(); }}>Save</button>
+        <button className="btn-primary" onClick={() => { onSave({ displayName: name, practiceName }); onClose(); }}>Save</button>
         <button className="btn-ghost" onClick={onClose}>Cancel</button>
       </div>
       <div className="account-divider" />
       <button className="btn-danger-link" onClick={onReset}>Reset demo data</button>
-      <p className="field-hint">Clears saved name, patients, appointments, and encounters from this browser.</p>
+      <p className="field-hint">Clears saved name, practice name, patients, appointments, and encounters from this browser.</p>
     </div>
   );
 }
 
-function HomePage({ accountName, patients, onSelect, searchRef }: { accountName: string; patients: Patient[]; onSelect: (sel: SearchSelection) => void; searchRef: React.RefObject<SearchBoxHandle | null>; }) {
+function HomePage({ accountName, practiceName, patients, onSelect, searchRef }: { accountName: string; practiceName: string; patients: Patient[]; onSelect: (sel: SearchSelection) => void; searchRef: React.RefObject<SearchBoxHandle | null>; }) {
   return (
     <div className="home-page">
       <div className="home-ambient" aria-hidden="true">
@@ -403,7 +485,7 @@ function HomePage({ accountName, patients, onSelect, searchRef }: { accountName:
         <span className="blob blob-b" />
       </div>
       <div className="greeting-block">
-        <p className="eyebrow">Willow Grove Medical Practice</p>
+        <p className="eyebrow">{practiceName}</p>
         <h1 className="greeting-title">
           Good morning, <span className="greeting-name">{accountName}.</span>
           <br />
@@ -413,7 +495,7 @@ function HomePage({ accountName, patients, onSelect, searchRef }: { accountName:
       </div>
 
       <div className="home-search-wrap">
-        <SearchBox ref={searchRef} variant="hero" patients={patients} onSelect={onSelect} />
+        <SearchBox ref={searchRef} variant="hero" patients={patients} onSelect={onSelect} page="home" />
       </div>
 
       <div className="quick-actions">
@@ -446,6 +528,8 @@ function SchedulePage({
   appointments,
   patients,
   focusPatientId,
+  initialDraftDate,
+  onDraftDateConsumed,
   onOpenRecord,
   onCreateAppointment,
   onOpenPatient,
@@ -453,21 +537,24 @@ function SchedulePage({
   appointments: Appointment[];
   patients: Patient[];
   focusPatientId: string | null;
+  initialDraftDate: string | null;
+  onDraftDateConsumed: () => void;
   onOpenRecord: (appointmentId: string) => void;
   onCreateAppointment: (appt: Omit<Appointment, 'id' | 'patientName'>) => Promise<void>;
   onOpenPatient: (patientId: string) => void;
 }) {
-  const today = new Date('2026-05-14T00:00:00');
+  const today = new Date();
+  const todayKey = localDateKey(today);
   const [monthOffset, setMonthOffset] = useState(0);
   const base = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
   const year = base.getFullYear();
   const month = base.getMonth();
-  const [selectedDay, setSelectedDay] = useState('2026-05-14');
+  const [selectedDay, setSelectedDay] = useState(todayKey);
   const [patientFilter, setPatientFilter] = useState<string>(focusPatientId || 'all');
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({
     patientId: patients[0]?.id || '',
-    date: '2026-05-14',
+    date: todayKey,
     time: '09:00',
     durationMin: 30,
     type: 'Follow-up',
@@ -476,8 +563,16 @@ function SchedulePage({
   });
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (focusPatientId) setPatientFilter(focusPatientId); }, [focusPatientId]);
+  useEffect(() => { if (focusPatientId) { setPatientFilter(focusPatientId); setForm((f) => ({ ...f, patientId: focusPatientId })); } }, [focusPatientId]);
   useEffect(() => { if (!form.patientId && patients[0]) setForm((f) => ({ ...f, patientId: patients[0].id })); }, [patients, form.patientId]);
+  useEffect(() => {
+    if (initialDraftDate) {
+      setShowNew(true);
+      setSelectedDay(initialDraftDate);
+      setForm((f) => ({ ...f, date: initialDraftDate }));
+      onDraftDateConsumed();
+    }
+  }, [initialDraftDate, onDraftDateConsumed]);
 
   const patientName = (id: string) => patients.find((p) => p.id === id)?.name || 'Unknown patient';
   const filteredAppointments = useMemo(() => {
@@ -563,7 +658,7 @@ function SchedulePage({
             </div>
             <div className="calendar-nav">
               <button className="icon-btn" aria-label="Previous month" onClick={() => setMonthOffset((m) => m - 1)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg></button>
-              <button className="btn-ghost btn-small" onClick={() => { setMonthOffset(0); setSelectedDay('2026-05-14'); }}>Today</button>
+              <button className="btn-ghost btn-small" onClick={() => { setMonthOffset(0); setSelectedDay(todayKey); }}>Today</button>
               <button className="icon-btn" aria-label="Next month" onClick={() => setMonthOffset((m) => m + 1)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>
           </div>
@@ -573,7 +668,7 @@ function SchedulePage({
               const key = dayKey(cell.date);
               const dayAppts = apptsByDay.get(key) || [];
               const isSelected = key === selectedDay;
-              const isToday = key === '2026-05-14';
+              const isToday = key === todayKey;
               return (
                 <button key={key + (cell.inMonth ? 'm' : 'o')} className={`calendar-cell ${cell.inMonth ? '' : 'outside'} ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`} onClick={() => setSelectedDay(key)}>
                   <span className="calendar-daynum">{cell.date.getDate()}</span>
@@ -671,7 +766,7 @@ function PatientsPage({
       })
       .filter((p) => {
         if (!q) return true;
-        return `${p.name} ${p.email} ${p.phone} ${p.status} ${p.primaryProvider} ${p.dob}`.toLowerCase().includes(q);
+        return `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.status} ${p.primaryProvider} ${p.dob}`.toLowerCase().includes(q);
       });
   }, [patients, query, filter]);
 
@@ -756,9 +851,9 @@ function PatientsPage({
                 return (
                   <button key={p.id} className="patient-table-row" onClick={() => onOpenPatient(p.id)}>
                     <span className="patient-cell-name">
-                      <span className="avatar-icon avatar-lg">{initials(p.name)}</span>
+                      <span className="avatar-icon avatar-lg avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
                       <span>
-                        <span className="patient-list-name">{p.name}</span>
+                        <span className="patient-list-name">{displayPatientName(p)}</span>
                         <span className="patient-list-meta">DOB {formatDateShort(p.dob)} • {p.phone}</span>
                       </span>
                     </span>
@@ -828,9 +923,9 @@ function PatientChartPage({
           </button>
           <p className="eyebrow">Patient chart</p>
           <div className="chart-title-row">
-            <span className="avatar-icon avatar-xl">{initials(patient.name)}</span>
+            <span className="avatar-icon avatar-xl avatar-fill" style={{ backgroundColor: colorForPatient(patient) }}>{initials(patient.name)}</span>
             <div>
-              <h1 className="page-title">{patient.name}</h1>
+              <h1 className="page-title">{displayPatientName(patient)}</h1>
               <p className="page-subtitle">DOB {formatDateShort(patient.dob)} • {patient.primaryProvider} • ID {patient.id.toUpperCase()}</p>
             </div>
           </div>
@@ -971,15 +1066,18 @@ function PatientChartPage({
             {!editing ? (
               <div className="detail-grid single-col">
                 <div className="detail-field"><span className="detail-label">Full name</span><span className="detail-value">{patient.name}</span></div>
+                <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{patient.preferredName || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Date of birth</span><span className="detail-value">{formatDateShort(patient.dob)}</span></div>
-                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone}</span></div>
-                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email}</span></div>
+                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone || '—'}</span></div>
+                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Primary provider</span><span className="detail-value">{patient.primaryProvider}</span></div>
                 <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{patient.status}</span></div>
+                <div className="detail-field"><span className="detail-label">Avatar color</span><span className="detail-value"><span className="color-swatch" style={{ backgroundColor: colorForPatient(patient) }} /> {colorForPatient(patient)}</span></div>
               </div>
             ) : (
               <div className="edit-grid single-col">
                 <label className="field"><span className="field-label">Full name</span><input className="text-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Preferred name (optional)</span><input className="text-input" value={draft.preferredName || ''} onChange={(e) => setDraft({ ...draft, preferredName: e.target.value })} placeholder="e.g. Ben" /></label>
                 <label className="field"><span className="field-label">Date of birth</span><input className="text-input" type="date" value={draft.dob} onChange={(e) => setDraft({ ...draft, dob: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Phone</span><input className="text-input" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Email</span><input className="text-input" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
@@ -990,6 +1088,12 @@ function PatientChartPage({
                     <option value="New">New</option>
                     <option value="Inactive">Inactive</option>
                   </select>
+                </label>
+                <label className="field"><span className="field-label">Avatar color</span>
+                  <div className="color-picker-row">
+                    <input className="color-input" type="color" value={draft.avatarColor || colorForPatient(patient)} onChange={(e) => setDraft({ ...draft, avatarColor: e.target.value })} />
+                    <span className="color-picker-value">{draft.avatarColor || colorForPatient(patient)}</span>
+                  </div>
                 </label>
               </div>
             )}
@@ -1315,9 +1419,9 @@ function RecordPage({
           {selectedPatient ? (
             <div className="session-details">
               <div className="session-patient">
-                <span className="avatar-icon avatar-lg">{initials(selectedPatient.name)}</span>
+                <span className="avatar-icon avatar-lg avatar-fill" style={{ backgroundColor: colorForPatient(selectedPatient) }}>{initials(selectedPatient.name)}</span>
                 <div>
-                  <div className="session-patient-name">{selectedPatient.name}</div>
+                  <div className="session-patient-name">{displayPatientName(selectedPatient)}</div>
                   <div className="session-patient-meta">{selectedPatient.primaryProvider}</div>
                 </div>
               </div>
@@ -1343,9 +1447,8 @@ function RecordPage({
 
 export default function App() {
   const [page, setPage] = useState<Page>('home');
-  const [data, setData] = useState<AppData>(FALLBACK_DATA);
-  const [dataSource, setDataSource] = useState<'loading' | 'server' | 'local'>('loading');
-  const [account, setAccount] = useState<Account>({ displayName: 'Dr. Rivera' });
+  const [data, setData] = useState<AppData>(normalizeData(FALLBACK_DATA));
+  const [account, setAccount] = useState<Account>({ displayName: 'Dr. Rivera', practiceName: 'Willow Grove Medical Practice' });
   const [accountOpen, setAccountOpen] = useState(false);
   const [docMenuOpen, setDocMenuOpen] = useState(false);
   const [floatingSearchOpen, setFloatingSearchOpen] = useState(false);
@@ -1353,6 +1456,7 @@ export default function App() {
   const [chatbotQuery, setChatbotQuery] = useState('');
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [recordContext, setRecordContext] = useState<{ patientId: string | null; appointmentId: string | null }>({ patientId: null, appointmentId: null });
+  const [scheduleDraftDate, setScheduleDraftDate] = useState<string | null>(null);
 
   const docMenuRef = useRef<HTMLDivElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
@@ -1375,30 +1479,33 @@ export default function App() {
       if (cancelled) return;
       setAccount(acct);
 
-      let base: AppData = FALLBACK_DATA;
+      let base: AppData = normalizeData(FALLBACK_DATA);
       try {
         const res = await fetch('/api/data');
         if (res.ok) {
           const json = (await res.json()) as AppData;
           if (json && Array.isArray(json.patients) && Array.isArray(json.appointments) && Array.isArray(json.notes)) {
-            base = { ...FALLBACK_DATA, ...json, encounters: Array.isArray(json.encounters) ? json.encounters : FALLBACK_DATA.encounters };
-            if (!cancelled) setDataSource('server');
-          } else {
-            if (!cancelled) setDataSource('local');
-          }
-        } else {
-          if (!cancelled) setDataSource('local');
+            base = normalizeData({ ...FALLBACK_DATA, ...json, encounters: Array.isArray(json.encounters) ? json.encounters : FALLBACK_DATA.encounters });
+              }
         }
       } catch {
-        if (!cancelled) setDataSource('local');
+        // fallback stays
       }
+
+      const todayKey = localDateKey(new Date());
+      const hasStoredAppointments = Array.isArray(storedAppointments);
+      const seededAppointments = hasStoredAppointments ? (storedAppointments as Appointment[]) : seedAppointmentsFromToday(base.appointments, todayKey);
 
       const merged: AppData = {
         ...base,
-        patients: storedPatients && Array.isArray(storedPatients) ? storedPatients : base.patients,
-        appointments: storedAppointments && Array.isArray(storedAppointments) ? storedAppointments : base.appointments,
+        patients: normalizeData({ ...base, patients: (storedPatients && Array.isArray(storedPatients) ? storedPatients : base.patients) }).patients,
+        appointments: seededAppointments,
         encounters: storedEncounters && Array.isArray(storedEncounters) ? storedEncounters : (base.encounters || []),
       };
+      // Persist seeded appointments on first open so the schedule stays stable after reload.
+      if (!hasStoredAppointments) {
+        await saveAppointments(seededAppointments);
+      }
       if (!cancelled) setData(merged);
     }
     load();
@@ -1459,12 +1566,49 @@ export default function App() {
     if (sel.kind === 'chatbot') {
       setChatbotQuery(sel.query);
       setChatbotOpen(true);
+      return;
+    }
+    if (sel.kind === 'create-patient') {
+      void handleCreatePatient(sel.name);
+      return;
+    }
+    if (sel.kind === 'schedule-appointment') {
+      if (selectedPatientId) setScheduleDraftDate(localDateKey(new Date()));
+      navigate('schedule');
+      return;
+    }
+    if (sel.kind === 'record-visit') {
+      if (selectedPatientId) openRecordForPatient(selectedPatientId);
+      else navigate('record');
     }
   }
 
-  async function handleSaveAccount(name: string) {
-    const next = await updateAccount({ displayName: name });
+  async function handleSaveAccount(nextAccount: Account) {
+    const next = await updateAccount(nextAccount);
     setAccount(next);
+  }
+
+  async function handleCreatePatient(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const { date } = nowParts();
+    const patient: Patient = {
+      id: makeId('p'),
+      name: trimmed,
+      preferredName: '',
+      dob: '1990-01-01',
+      phone: '',
+      email: '',
+      status: 'New',
+      lastVisit: date,
+      primaryProvider: 'Dr. Maya Patel',
+      avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+    };
+    const nextPatients = [...data.patients, patient];
+    setData((d) => ({ ...d, patients: nextPatients }));
+    await savePatients(nextPatients);
+    setSelectedPatientId(patient.id);
+    navigate('patient-chart');
   }
 
   async function persistAppointments(nextAppointments: Appointment[]) {
@@ -1577,25 +1721,23 @@ export default function App() {
 
   async function handleResetDemo() {
     await resetDemoData();
-    let base: AppData = FALLBACK_DATA;
+    let base: AppData = normalizeData(FALLBACK_DATA);
     try {
       const res = await fetch('/api/data');
       if (res.ok) {
         const json = (await res.json()) as AppData;
         if (json && Array.isArray(json.patients)) {
-          base = { ...FALLBACK_DATA, ...json, encounters: Array.isArray(json.encounters) ? json.encounters : FALLBACK_DATA.encounters };
-          setDataSource('server');
+          base = normalizeData({ ...FALLBACK_DATA, ...json, encounters: Array.isArray(json.encounters) ? json.encounters : FALLBACK_DATA.encounters });
         } else {
-          setDataSource('local');
         }
       } else {
-        setDataSource('local');
       }
     } catch {
-      setDataSource('local');
     }
-    setData(base);
-    setAccount({ displayName: 'Dr. Rivera' });
+    const seeded = { ...base, appointments: seedAppointmentsFromToday(base.appointments, localDateKey(new Date())) };
+    await saveAppointments(seeded.appointments);
+    setData(seeded);
+    setAccount({ displayName: 'Dr. Rivera', practiceName: 'Willow Grove Medical Practice' });
     setSelectedPatientId(null);
     setRecordContext({ patientId: null, appointmentId: null });
     setAccountOpen(false);
@@ -1603,13 +1745,6 @@ export default function App() {
   }
 
   const selectedPatient = data.patients.find((p) => p.id === selectedPatientId) || null;
-  const pageTitle =
-    page === 'home' ? 'Home'
-    : page === 'schedule' ? 'Schedule'
-    : page === 'patients' ? 'Patients'
-    : page === 'patient-chart' ? (selectedPatient ? `Patients / ${selectedPatient.name}` : 'Patient chart')
-    : page === 'notes' ? 'Notes'
-    : 'Record';
 
   return (
     <div className="app">
@@ -1672,22 +1807,15 @@ export default function App() {
       </header>
 
       <main className="main">
-        <div className="page-meta-bar">
-          <span className="crumb">Searchbar Demo</span>
-          <span className="crumb-sep">/</span>
-          <span className="crumb current">{pageTitle}</span>
-          <span className="meta-spacer" />
-          <span className={`source-badge ${dataSource}`}>
-            {dataSource === 'loading' ? 'Loading data…' : dataSource === 'server' ? 'Data: serverless mock' : 'Data: local mock'}
-          </span>
-        </div>
 
-        {page === 'home' && <HomePage accountName={account.displayName} patients={data.patients} onSelect={handleSearchSelect} searchRef={homeSearchRef} />}
+        {page === 'home' && <HomePage accountName={account.displayName} practiceName={account.practiceName} patients={data.patients} onSelect={handleSearchSelect} searchRef={homeSearchRef} />}
         {page === 'schedule' && (
           <SchedulePage
             appointments={data.appointments}
             patients={data.patients}
             focusPatientId={selectedPatientId}
+            initialDraftDate={scheduleDraftDate}
+            onDraftDateConsumed={() => setScheduleDraftDate(null)}
             onOpenRecord={openRecordForAppointment}
             onCreateAppointment={handleCreateAppointment}
             onOpenPatient={openPatientChart}
@@ -1733,7 +1861,15 @@ export default function App() {
       {floatingSearchOpen && (
         <ModalFrame title="Search" subtitle="Find patients, actions, or ask Chatbot" onClose={() => setFloatingSearchOpen(false)} wide>
           <div className="floating-search-wrap">
-            <SearchBox variant="floating" patients={data.patients} autoFocus onSelect={handleSearchSelect} onClose={() => setFloatingSearchOpen(false)} />
+            <SearchBox
+              variant="floating"
+              patients={data.patients}
+              autoFocus
+              page={page}
+              contextPatient={page === 'patient-chart' ? selectedPatient : null}
+              onSelect={handleSearchSelect}
+              onClose={() => setFloatingSearchOpen(false)}
+            />
             <p className="floating-hint">Tip: You can also press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open search.</p>
           </div>
         </ModalFrame>

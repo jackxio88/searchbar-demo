@@ -13,7 +13,7 @@ const PATIENTS_KEY = 'searchbar-demo.patients';
 const APPOINTMENTS_KEY = 'searchbar-demo.appointments';
 const ENCOUNTERS_KEY = 'searchbar-demo.encounters';
 
-const DEFAULT_ACCOUNT: Account = { displayName: 'Dr. Rivera' };
+const DEFAULT_ACCOUNT: Account = { displayName: 'Dr. Rivera', practiceName: 'Willow Grove Medical Practice' };
 
 function delay<T>(value: T, ms = 120): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -36,15 +36,24 @@ function writeJson(key: string, value: unknown): void {
 }
 
 export async function getAccount(): Promise<Account> {
-  const stored = readJson<Account>(ACCOUNT_KEY);
+  const stored = readJson<Partial<Account>>(ACCOUNT_KEY);
   if (stored && typeof stored.displayName === 'string' && stored.displayName.trim()) {
-    return delay(stored);
+    return delay({
+      displayName: stored.displayName,
+      practiceName:
+        typeof stored.practiceName === 'string' && stored.practiceName.trim()
+          ? stored.practiceName
+          : DEFAULT_ACCOUNT.practiceName,
+    });
   }
   return delay({ ...DEFAULT_ACCOUNT });
 }
 
 export async function updateAccount(account: Account): Promise<Account> {
-  const next: Account = { displayName: account.displayName.trim() || DEFAULT_ACCOUNT.displayName };
+  const next: Account = {
+    displayName: account.displayName.trim() || DEFAULT_ACCOUNT.displayName,
+    practiceName: account.practiceName.trim() || DEFAULT_ACCOUNT.practiceName,
+  };
   writeJson(ACCOUNT_KEY, next);
   return delay(next);
 }

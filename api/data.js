@@ -1,12 +1,12 @@
 const patients = [
-  { id: 'p1', name: 'Avery Johnson', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel' },
-  { id: 'p2', name: 'Benjamin Lee', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter' },
-  { id: 'p3', name: 'Carla Mendes', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel' },
-  { id: 'p4', name: 'David Nguyen', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez' },
-  { id: 'p5', name: 'Elena Park', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter' },
-  { id: 'p6', name: 'Frank Osei', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez' },
-  { id: 'p7', name: 'Grace Kim', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel' },
-  { id: 'p8', name: 'Henry Walsh', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter' },
+  { id: 'p1', name: 'Avery Johnson', preferredName: 'Avery', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel', avatarColor: '#4f8f8b' },
+  { id: 'p2', name: 'Benjamin Lee', preferredName: 'Ben', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter', avatarColor: '#6a8caf' },
+  { id: 'p3', name: 'Carla Mendes', preferredName: '', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel', avatarColor: '#8a7ab5' },
+  { id: 'p4', name: 'David Nguyen', preferredName: '', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: '#c97c7c' },
+  { id: 'p5', name: 'Elena Park', preferredName: '', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter', avatarColor: '#d2a05f' },
+  { id: 'p6', name: 'Frank Osei', preferredName: '', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: '#5f9a7a' },
+  { id: 'p7', name: 'Grace Kim', preferredName: '', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel', avatarColor: '#7a8b6f' },
+  { id: 'p8', name: 'Henry Walsh', preferredName: '', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter', avatarColor: '#b07c9e' },
 ];
 
 const appointments = [

@@ -1,12 +1,14 @@
 export type Patient = {
   id: string;
   name: string;
+  preferredName?: string;
   dob: string;
   phone: string;
   email: string;
   status: 'Active' | 'New' | 'Inactive';
   lastVisit: string;
   primaryProvider: string;
+  avatarColor?: string;
 };
 
 export type Appointment = {
@@ -56,4 +58,5 @@ export type Page = 'home' | 'schedule' | 'patients' | 'patient-chart' | 'notes' 
 
 export type Account = {
   displayName: string;
+  practiceName: string;
 };
