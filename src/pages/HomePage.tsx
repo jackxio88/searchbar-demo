@@ -4,7 +4,7 @@ import type { Appointment, Patient } from '../types';
 import { SearchBox } from '../components/SearchBox';
 import type { SearchBoxHandle, SearchSelection } from '../components/SearchBox';
 import { StatusPill } from '../components/StatusPill';
-import { formatTime, localDateKey } from '../lib/date';
+import { formatTime, greetingForHour, localDateKey } from '../lib/date';
 import { displayPatientName } from '../lib/patient';
 
 export function HomePage({ accountName, practiceName, patients, appointments, onSelect, searchRef, onOpenRecordForAppointment, onOpenPatient }: { accountName: string; practiceName: string; patients: Patient[]; appointments: Appointment[]; onSelect: (sel: SearchSelection) => void; searchRef: React.RefObject<SearchBoxHandle | null>; onOpenRecordForAppointment: (appointmentId: string) => void; onOpenPatient: (patientId: string) => void; }) {
@@ -34,7 +34,7 @@ export function HomePage({ accountName, practiceName, patients, appointments, on
       <div className="greeting-block">
         <p className="eyebrow">{practiceName}</p>
         <h1 className="greeting-title">
-          Good morning, <span className="greeting-name">{accountName}.</span>
+          {greetingForHour(now.getHours())}, <span className="greeting-name">{accountName}.</span>
           <br />
           <span className="greeting-sub">What do you want to do?</span>
         </h1>

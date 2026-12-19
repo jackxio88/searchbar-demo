@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { getAccount, getAppointments, getEncounters, getPatients, saveAppointments, saveEncounters, savePatients, updateAccount, resetDemoData } from './services/backend';
-import type { Account, AppData, Appointment, Encounter, Page, Patient } from './types';
+import type { Account, AppData, Appointment, Encounter, NewPatientInput, Page, Patient } from './types';
 import { FALLBACK_DATA } from './data/fallback';
 import { localDateKey, nowParts } from './lib/date';
 import { makeId } from './lib/id';
@@ -166,21 +166,26 @@ export default function App() {
     setAccount(next);
   }
 
-  async function handleCreatePatient(name: string, opts?: { navigateToChart?: boolean }) {
-    const trimmed = name.trim();
-    if (!trimmed) return;
+  async function handleCreatePatient(input: string | NewPatientInput, opts?: { navigateToChart?: boolean }) {
     const { date } = nowParts();
+    const draft: NewPatientInput = typeof input === 'string'
+      ? { firstName: input.trim(), lastName: '' }
+      : input;
+    const fullName = `${draft.firstName.trim()} ${draft.lastName.trim()}`.trim();
+    if (!fullName) return;
     const patient: Patient = {
       id: makeId('p'),
-      name: trimmed,
-      preferredName: '',
-      dob: '1990-01-01',
-      phone: '',
-      email: '',
-      status: 'New',
+      name: fullName,
+      preferredName: (draft.preferredName || '').trim(),
+      dob: draft.dob || '1990-01-01',
+      phone: draft.phone || '',
+      email: draft.email || '',
+      status: draft.status || 'New',
       lastVisit: date,
-      primaryProvider: 'Dr. Maya Patel',
-      avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+      primaryProvider: 'Practice',
+      avatarColor: draft.avatarColor || AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+      medications: [],
+      diagnoses: [],
     };
     const nextPatients = [...data.patients, patient];
     setData((d) => ({ ...d, patients: nextPatients }));

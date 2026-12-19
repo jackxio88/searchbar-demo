@@ -2281,3 +2281,8 @@
 .combo-create-form { display: flex; align-items: center; gap: 8px; padding: 0 10px 10px; }
 .combo-create-form .text-input { flex: 1; min-width: 0; }
 .combo-selected-text { display: flex; flex-direction: column; min-width: 0; }
+
+/* Create patient modal */
+.new-patient-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.new-patient-form .field-wide { grid-column: 1 / -1; }
+.new-patient-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }

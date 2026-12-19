@@ -1,7 +1,8 @@
 /** Record page: patient/appointment selection, recording controls, patient context tabs, and notepad. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Appointment, Encounter, Patient } from '../types';
+import type { Appointment, Encounter, NewPatientInput, Patient } from '../types';
 import { StatusPill } from '../components/StatusPill';
+import { CreatePatientModal } from '../components/CreatePatientModal';
 import { formatDateLong, formatDateShort, formatTime } from '../lib/date';
 import { colorForPatient, displayPatientName, fullNameSort, initials } from '../lib/patient';
 
@@ -24,15 +25,14 @@ export function RecordPage({
   onCreateEncounter: (input: { patientId: string; appointmentId?: string; type?: string }) => Promise<Encounter>;
   onCompleteEncounter: (encounterId: string, durationMin: number) => Promise<void>;
   onOpenPatient: (patientId: string) => void;
-  onCreatePatient: (name: string, opts?: { navigateToChart?: boolean }) => Promise<string | void>;
+  onCreatePatient: (input: NewPatientInput, opts?: { navigateToChart?: boolean }) => Promise<string | void>;
 }) {
   const [patientId, setPatientId] = useState(initialPatientId || '');
   const [appointmentId, setAppointmentId] = useState(initialAppointmentId || '');
   const [appointmentType, setAppointmentType] = useState('');
   const [patientPickerOpen, setPatientPickerOpen] = useState(false);
   const [patientQuery, setPatientQuery] = useState('');
-  const [createFormOpen, setCreateFormOpen] = useState(false);
-  const [newPatientName, setNewPatientName] = useState('');
+  const [createModalOpen, setCreateModalOpen] = useState(false);
   const [typePickerOpen, setTypePickerOpen] = useState(false);
   const [typeQuery, setTypeQuery] = useState('');
   const patientPickerRef = useRef<HTMLDivElement | null>(null);
@@ -57,7 +57,6 @@ export function RecordPage({
       const t = e.target as Node;
       if (patientPickerRef.current && !patientPickerRef.current.contains(t)) {
         setPatientPickerOpen(false);
-        setCreateFormOpen(false);
       }
       if (typePickerRef.current && !typePickerRef.current.contains(t)) setTypePickerOpen(false);
     }
@@ -91,21 +90,6 @@ export function RecordPage({
     if (!q) return appointmentTypeOptions;
     return appointmentTypeOptions.filter((t) => t.toLowerCase().includes(q));
   }, [appointmentTypeOptions, typeQuery]);
-
-  async function createPatientFromPicker(e: React.FormEvent) {
-    e.preventDefault();
-    const name = newPatientName.trim();
-    if (!name) return;
-    setCreateFormOpen(false);
-    setNewPatientName('');
-    setPatientPickerOpen(false);
-    setPatientQuery('');
-    const id = await onCreatePatient(name, { navigateToChart: false });
-    if (id) {
-      setPatientId(id);
-      setAppointmentId('');
-    }
-  }
 
   useEffect(() => {
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
@@ -207,6 +191,7 @@ export function RecordPage({
   ];
 
   return (
+    <>
     <div className="page">
       <div className="page-header">
         <div>
@@ -256,7 +241,11 @@ export function RecordPage({
                         <button
                           type="button"
                           className="combo-item combo-item-create"
-                          onClick={() => setCreateFormOpen((v) => !v)}
+                          onClick={() => {
+                            setPatientPickerOpen(false);
+                            setPatientQuery('');
+                            setCreateModalOpen(true);
+                          }}
                         >
                           <span className="combo-item-icon">+</span>
                           <span>
@@ -264,19 +253,6 @@ export function RecordPage({
                             <span className="combo-item-desc">Add a new patient record</span>
                           </span>
                         </button>
-                        {createFormOpen && (
-                          <form className="combo-create-form" onSubmit={createPatientFromPicker}>
-                            <input
-                              className="text-input"
-                              placeholder="Patient name"
-                              value={newPatientName}
-                              onChange={(e) => setNewPatientName(e.target.value)}
-                              autoFocus
-                            />
-                            <button type="submit" className="btn-primary btn-small" disabled={!newPatientName.trim()}>Create</button>
-                            <button type="button" className="btn-ghost btn-small" onClick={() => { setCreateFormOpen(false); setNewPatientName(''); }}>Cancel</button>
-                          </form>
-                        )}
                       </div>
                       <div className="combo-search-wrap">
                         <input
@@ -295,7 +271,7 @@ export function RecordPage({
                             type="button"
                             key={p.id}
                             className="combo-item"
-                            onClick={() => { setPatientId(p.id); setAppointmentId(''); setPatientPickerOpen(false); setPatientQuery(''); setCreateFormOpen(false); }}
+                            onClick={() => { setPatientId(p.id); setAppointmentId(''); setPatientPickerOpen(false); setPatientQuery(''); }}
                           >
                             <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
                             <span>
@@ -543,6 +519,22 @@ export function RecordPage({
         </div>
       </div>
     </div>
+
+    {createModalOpen && (
+      <CreatePatientModal
+        onClose={() => setCreateModalOpen(false)}
+        onSubmit={async (input) => {
+          const id = await onCreatePatient(input, { navigateToChart: false });
+          setCreateModalOpen(false);
+          setPatientQuery('');
+          if (id) {
+            setPatientId(id);
+            setAppointmentId('');
+          }
+        }}
+      />
+    )}
+    </>
   );
 }
 

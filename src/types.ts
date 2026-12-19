@@ -13,6 +13,17 @@ export type Patient = {
   diagnoses?: string[];
 };
 
+export type NewPatientInput = {
+  firstName: string;
+  lastName: string;
+  preferredName?: string;
+  dob?: string;
+  phone?: string;
+  email?: string;
+  status?: Patient['status'];
+  avatarColor?: string;
+};
+
 export type Appointment = {
   id: string;
   patientId: string;
