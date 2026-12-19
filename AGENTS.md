@@ -43,22 +43,38 @@ npm run lint     # run oxlint
 
 ```text
 api/
-  data.js            # Vercel serverless function returning mock data
+  data.js                # Vercel serverless function returning mock data
 src/
+  components/            # Reusable UI components (one component per file)
+    SearchBox.tsx
+    StatusPill.tsx
+    ModalFrame.tsx
+    ChatbotPanel.tsx
+    AccountSettings.tsx
+  pages/                 # Page components (one page per file)
+    HomePage.tsx
+    SchedulePage.tsx
+    PatientsPage.tsx
+    PatientChartPage.tsx
+    NotesPage.tsx
+    RecordPage.tsx
+  lib/                   # Pure helpers (dates, patient display, ids, data normalization)
+  data/
+    fallback.ts          # Bundled fallback mock data
   services/
-    backend.ts       # "backend" service layer (localStorage-backed for demo)
-  App.tsx            # Main app, state, pages, and search UI
-  App.css            # App/component styles
-  index.css          # Base styles and theme tokens
-  main.tsx           # React entry point
-  types.ts           # Shared TypeScript types
-index.html           # HTML shell / page title
+    backend.ts           # "backend" service layer (localStorage-backed for demo)
+  App.tsx                # Composition root: app state, navigation, and wiring
+  App.css                # App/component styles
+  index.css              # Base styles and theme tokens
+  main.tsx               # React entry point
+  types.ts               # Shared TypeScript types
+index.html               # HTML shell / page title
 ```
 
 ## Data & persistence conventions
 
 - Initial mock data is fetched from `/api/data` on load.
-- If the API fetch fails (common in plain local Vite dev without Vercel functions), the app falls back to bundled mock data in `src/App.tsx`.
+- If the API fetch fails (common in plain local Vite dev without Vercel functions), the app falls back to bundled mock data in `src/data/fallback.ts`.
 - **Do not call `localStorage` directly from UI components/pages.** Use the async functions in `src/services/backend.ts` so persistence reads/writes are shaped like backend service calls.
   - `getAccount()` / `updateAccount()`
   - `getPatients()` / `savePatients()`
@@ -80,6 +96,9 @@ index.html           # HTML shell / page title
 
 - Use TypeScript types from `src/types.ts`.
 - Prefer small, readable components and plain React state.
+- **One component or page per file.** Put reusable UI in `src/components/` and full pages in `src/pages/`; shared pure logic belongs in `src/lib/`.
+- Every component/page file must begin with a short comment describing what it is used for.
+- Reuse common components (e.g. `StatusPill`, `ModalFrame`, `SearchBox`) instead of duplicating UI logic. Keep `src/App.tsx` as a composition root for state/navigation/wiring rather than defining page components there.
 - Keep styling consistent with the existing calm clinical visual language (teal accent, red for Record).
 - Preserve accessibility basics: labeled inputs/buttons, keyboard support for search (arrows/enter/escape), visible focus states.
 - **Commit changes on completion** (do not leave finished work uncommitted). Use clear commit messages.
