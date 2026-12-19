@@ -1306,11 +1306,14 @@ function RecordPage({
   encounters: Encounter[];
   initialPatientId: string | null;
   initialAppointmentId: string | null;
-  onCreateEncounter: (input: { patientId: string; appointmentId?: string }) => Promise<Encounter>;
+  onCreateEncounter: (input: { patientId: string; appointmentId?: string; type?: string }) => Promise<Encounter>;
   onCompleteEncounter: (encounterId: string, durationMin: number) => Promise<void>;
 }) {
-  const [patientId, setPatientId] = useState(initialPatientId || patients[0]?.id || '');
+  const [patientId, setPatientId] = useState(initialPatientId || '');
   const [appointmentId, setAppointmentId] = useState(initialAppointmentId || '');
+  const [patientQuery, setPatientQuery] = useState('');
+  const [appointmentType, setAppointmentType] = useState('Follow-up');
+  const [apptTypeQuery, setApptTypeQuery] = useState('');
   const [status, setStatus] = useState<'idle' | 'recording' | 'recorded' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -1325,14 +1328,33 @@ function RecordPage({
 
   useEffect(() => { if (initialPatientId) setPatientId(initialPatientId); }, [initialPatientId]);
   useEffect(() => { if (initialAppointmentId) setAppointmentId(initialAppointmentId); }, [initialAppointmentId]);
-  useEffect(() => { if (!patientId && patients[0]) setPatientId(patients[0].id); }, [patients, patientId]);
 
   const patientAppointments = useMemo(() => {
+    if (!patientId) return [];
     return appointments
       .filter((a) => a.patientId === patientId)
       .slice()
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   }, [appointments, patientId]);
+
+  const filteredPatients = useMemo(() => {
+    const q = patientQuery.trim().toLowerCase();
+    const sorted = patients.slice().sort(fullNameSort);
+    if (!q) return sorted;
+    return sorted.filter((p) => `${p.name} ${p.preferredName || ''} ${p.dob} ${p.phone}`.toLowerCase().includes(q));
+  }, [patients, patientQuery]);
+
+  const appointmentTypeOptions = useMemo(() => {
+    const base = ['New patient intake', 'Follow-up', 'Annual physical', 'Telehealth consult', 'Medication review', 'Lab review', 'Care plan check-in', 'Urgent visit', 'Procedure'];
+    const fromData = appointments.map((a) => a.type).filter(Boolean);
+    return Array.from(new Set([...base, ...fromData]));
+  }, [appointments]);
+
+  const filteredAppointmentTypes = useMemo(() => {
+    const q = apptTypeQuery.trim().toLowerCase();
+    if (!q) return appointmentTypeOptions;
+    return appointmentTypeOptions.filter((t) => t.toLowerCase().includes(q));
+  }, [appointmentTypeOptions, apptTypeQuery]);
 
   useEffect(() => {
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
@@ -1355,12 +1377,17 @@ function RecordPage({
     return `${m}:${s}`;
   }
 
+  const selectedPatient = patients.find((p) => p.id === patientId);
+  const selectedAppointment = appointments.find((a) => a.id === appointmentId);
+  const appointmentHasEncounter = Boolean(selectedAppointment?.encounterId);
+
   async function startRecording() {
     setError(null);
-    if (!patientId) { setError('Please select a patient.'); return; }
+    if (!patientId) { setError('Please select a patient before starting a recording.'); return; }
+    if (appointmentHasEncounter) { setError('This appointment already has an encounter linked. Choose a different appointment.'); return; }
     let encounterId: string | null = null;
     try {
-      const encounter = await onCreateEncounter({ patientId, appointmentId: appointmentId || undefined });
+      const encounter = await onCreateEncounter({ patientId, appointmentId: appointmentId || undefined, type: appointmentType });
       encounterId = encounter.id;
       setCurrentEncounterId(encounter.id);
       if (encounter.appointmentId) setAppointmentId(encounter.appointmentId);
@@ -1413,8 +1440,6 @@ function RecordPage({
     }
   }
 
-  const selectedPatient = patients.find((p) => p.id === patientId);
-  const selectedAppointment = appointments.find((a) => a.id === appointmentId);
   const previousEncounter = useMemo(() => {
     const list = encounters
       .filter((e) => e.patientId === patientId && e.id !== currentEncounterId)
@@ -1441,70 +1466,59 @@ function RecordPage({
 
       <div className="record-layout">
         <div className="panel record-panel">
-          <div className="record-form-grid">
+          <div className="record-form-grid record-form-grid-3">
             <label className="field">
-              <span className="field-label">Patient</span>
+              <span className="field-label">Patient <span className="field-label-hint">(select a patient)</span></span>
+              <input
+                className="text-input"
+                placeholder="Search patients..."
+                value={patientQuery}
+                onChange={(e) => setPatientQuery(e.target.value)}
+              />
               <select className="select-input select-large" value={patientId} onChange={(e) => { setPatientId(e.target.value); setAppointmentId(''); }}>
-                {patients.slice().sort(fullNameSort).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.dob})</option>)}
+                <option value="">Select a patient...</option>
+                {filteredPatients.map((p) => <option key={p.id} value={p.id}>{displayPatientName(p)} ({formatDateShort(p.dob)})</option>)}
               </select>
             </label>
             <label className="field">
               <span className="field-label">Appointment (optional)</span>
-              <select className="select-input select-large" value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
-                <option value="">Walk-in / no appointment (create one)</option>
+              <select className="select-input select-large" value={appointmentId} onChange={(e) => {
+                const nextId = e.target.value;
+                setAppointmentId(nextId);
+                const appt = appointments.find((a) => a.id === nextId);
+                if (appt?.type) setAppointmentType(appt.type);
+              }} disabled={!patientId}>
+                <option value="">{patientId ? 'Walk-in / no appointment (create one)' : 'Select a patient first'}</option>
                 {patientAppointments.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {formatDateShort(a.date)} {formatTime(a.time)} — {a.type} {a.encounterId ? '(has encounter)' : ''}
+                    {formatDateShort(a.date)} {formatTime(a.time)} — {a.type} {a.encounterId ? '(encounter linked)' : ''}
                   </option>
                 ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="field-label">Appointment type</span>
+              <input
+                className="text-input"
+                placeholder="Search visit types..."
+                value={apptTypeQuery}
+                onChange={(e) => setApptTypeQuery(e.target.value)}
+              />
+              <select className="select-input select-large" value={appointmentType} onChange={(e) => setAppointmentType(e.target.value)}>
+                {filteredAppointmentTypes.length === 0 ? (
+                  <option value={appointmentType}>{appointmentType || 'No matching types'}</option>
+                ) : filteredAppointmentTypes.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </label>
           </div>
 
           {selectedAppointment && (
-            <div className="selected-appt-banner">
-              <span><strong>Linked appointment:</strong> {selectedAppointment.type} • {formatDateLong(selectedAppointment.date)} at {formatTime(selectedAppointment.time)}</span>
-              <StatusPill status={selectedAppointment.status} />
-            </div>
-          )}
-
-          <div className="record-controls">
-            <div className={`record-indicator ${status === 'recording' ? 'is-recording' : ''}`}>
-              <span className="record-dot" />
-              <span className="record-status-text">
-                {status === 'recording' ? 'Recording in progress' : status === 'recorded' ? 'Recording captured' : status === 'error' ? 'Recording issue' : 'Ready to record'}
+            <div className={`selected-appt-banner ${appointmentHasEncounter ? 'warning' : ''}`}>
+              <span>
+                <strong>Linked appointment:</strong> {selectedAppointment.type} • {formatDateLong(selectedAppointment.date)} at {formatTime(selectedAppointment.time)}
+                {appointmentHasEncounter ? ' • This appointment already has an encounter linked.' : ''}
               </span>
-            </div>
-            <div className="record-timer">{formatElapsed(elapsed)}</div>
-          </div>
-
-          <div className="record-buttons">
-            {status !== 'recording' ? (
-              <button className="btn-record" onClick={startRecording} disabled={!patientId}>
-                <span className="btn-record-dot" />
-                {status === 'recorded' ? 'Start new recording' : 'Start recording'}
-              </button>
-            ) : (
-              <button className="btn-stop" onClick={stopRecording}>
-                <span className="btn-stop-square" />
-                Stop recording
-              </button>
-            )}
-          </div>
-
-          {error && <div className="inline-error">{error}</div>}
-
-          {audioUrl && status === 'recorded' && (
-            <div className="recording-result">
-              <div className="recording-result-label">Recording preview</div>
-              <audio controls src={audioUrl} className="audio-player" />
-              <p className="field-hint">Demo only — recording is not uploaded.</p>
-            </div>
-          )}
-
-          {currentEncounterId && (
-            <div className="encounter-created-note">
-              <strong>Encounter created:</strong> {currentEncounterId.toUpperCase()} {selectedAppointment ? `for appointment ${selectedAppointment.id.toUpperCase()}` : 'with a new appointment'}.
+              <StatusPill status={selectedAppointment.status} />
             </div>
           )}
 
@@ -1595,31 +1609,56 @@ function RecordPage({
           </p>
         </div>
 
-        <div className="panel record-side-panel">
-          <div className="panel-title">Session details</div>
-          {selectedPatient ? (
-            <div className="session-details">
-              <div className="session-patient">
-                <span className="avatar-icon avatar-lg avatar-fill" style={{ backgroundColor: colorForPatient(selectedPatient) }}>{initials(selectedPatient.name)}</span>
-                <div>
-                  <div className="session-patient-name">{displayPatientName(selectedPatient)}</div>
-                  <div className="session-patient-meta">{selectedPatient.status} patient</div>
-                </div>
-              </div>
-              <div className="detail-grid compact">
-                <div className="detail-field"><span className="detail-label">DOB</span><span className="detail-value">{formatDateShort(selectedPatient.dob)}</span></div>
-                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{selectedPatient.phone || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{selectedPatient.email || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Last visit</span><span className="detail-value">{formatDateShort(selectedPatient.lastVisit)}</span></div>
-              </div>
-              <div className="tip-box">
-                <div className="tip-title">What happens when you record</div>
-                <p>Pressing Start recording creates an encounter for this patient. If an appointment is selected, the encounter is linked to it; otherwise a new appointment is created automatically.</p>
-              </div>
+        <div className="panel record-side-panel record-side-panel-recording">
+          <div className="panel-title">Recording</div>
+
+          <div className="record-controls record-controls-stack">
+            <div className={`record-indicator ${status === 'recording' ? 'is-recording' : ''}`}>
+              <span className="record-dot" />
+              <span className="record-status-text">
+                {status === 'recording' ? 'Recording in progress' : status === 'recorded' ? 'Recording captured' : status === 'error' ? 'Recording issue' : 'Ready to record'}
+              </span>
             </div>
-          ) : (
-            <div className="muted">Select a patient to begin.</div>
+            <div className="record-timer record-timer-large">{formatElapsed(elapsed)}</div>
+            <div className="record-mic-note">Microphone capture {status === 'recording' ? 'active' : 'off'} • Length {formatElapsed(elapsed)}</div>
+          </div>
+
+          <div className="record-buttons record-buttons-stack">
+            {status !== 'recording' ? (
+              <button className="btn-record btn-record-large" onClick={startRecording} disabled={!patientId || appointmentHasEncounter}>
+                <span className="btn-record-dot" />
+                {status === 'recorded' ? 'Start new recording' : 'Start recording'}
+              </button>
+            ) : (
+              <button className="btn-stop btn-record-large" onClick={stopRecording}>
+                <span className="btn-stop-square" />
+                Stop recording
+              </button>
+            )}
+          </div>
+
+          {!patientId && <div className="record-side-hint">Select a patient to enable recording.</div>}
+          {appointmentHasEncounter && <div className="record-side-hint warning">This appointment already has an encounter. Recording is disabled.</div>}
+          {error && <div className="inline-error">{error}</div>}
+
+          {audioUrl && status === 'recorded' && (
+            <div className="recording-result">
+              <div className="recording-result-label">Recording preview</div>
+              <audio controls src={audioUrl} className="audio-player" />
+              <p className="field-hint">Demo only — recording is not uploaded.</p>
+            </div>
           )}
+
+          {currentEncounterId && (
+            <div className="encounter-created-note">
+              <strong>Encounter created:</strong> {currentEncounterId.toUpperCase()} {selectedAppointment ? `for appointment ${selectedAppointment.id.toUpperCase()}` : 'with a new appointment'}.
+            </div>
+          )}
+
+          <div className="tip-box">
+            <div className="tip-title">What happens when you record</div>
+            <p>Pressing Start recording creates an encounter for the selected patient. If an appointment is selected, the encounter is linked to it; otherwise a new appointment is created automatically.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1818,14 +1857,19 @@ export default function App() {
     await persistAppointments(next);
   }
 
-  async function handleCreateEncounter(input: { patientId: string; appointmentId?: string }): Promise<Encounter> {
+  async function handleCreateEncounter(input: { patientId: string; appointmentId?: string; type?: string }): Promise<Encounter> {
     const patient = data.patients.find((p) => p.id === input.patientId);
-    const provider = patient?.primaryProvider || 'Dr. Maya Patel';
+    const provider = 'Practice';
     const { date, time } = nowParts();
     let appointmentId = input.appointmentId;
     let nextAppointments = data.appointments;
+    const encounterType = (input.type || 'Visit').trim() || 'Visit';
 
     if (appointmentId) {
+      const existing = nextAppointments.find((a) => a.id === appointmentId);
+      if (existing?.encounterId) {
+        throw new Error('Appointment already has an encounter');
+      }
       nextAppointments = nextAppointments.map((a) =>
         a.id === appointmentId ? { ...a, status: 'Checked in' as const, patientName: patient?.name || a.patientName } : a
       );
@@ -1837,7 +1881,7 @@ export default function App() {
         date,
         time,
         durationMin: 30,
-        type: 'Visit (recorded)',
+        type: encounterType,
         provider,
         status: 'Checked in',
       };
@@ -1852,24 +1896,18 @@ export default function App() {
       date,
       time,
       durationMin: 0,
-      type: nextAppointments.find((a) => a.id === appointmentId)?.type || 'Visit',
+      type: nextAppointments.find((a) => a.id === appointmentId)?.type || encounterType,
       provider,
       status: 'In progress',
-      summary: 'Session recording started. Encounter created from Record.',
+      summary: 'Recording in progress (demo).',
     };
 
-    // link appointment -> encounter
+    // link encounter to appointment
     nextAppointments = nextAppointments.map((a) => (a.id === appointmentId ? { ...a, encounterId: encounter.id } : a));
 
     const nextEncounters = [encounter, ...data.encounters];
-    // also update patient's lastVisit
-    const nextPatients = data.patients.map((p) => (p.id === input.patientId ? { ...p, lastVisit: date } : p));
-
-    setData((d) => ({ ...d, appointments: nextAppointments, encounters: nextEncounters, patients: nextPatients }));
-    await Promise.all([saveAppointments(nextAppointments), saveEncounters(nextEncounters), savePatients(nextPatients)]);
-
-    // keep record context in sync so UI shows the linked appointment
-    setRecordContext((ctx) => ({ ...ctx, appointmentId: appointmentId || ctx.appointmentId }));
+    setData((d) => ({ ...d, appointments: nextAppointments, encounters: nextEncounters }));
+    await Promise.all([saveAppointments(nextAppointments), saveEncounters(nextEncounters)]);
     return encounter;
   }
 

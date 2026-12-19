@@ -2166,3 +2166,21 @@
   font-size: 13px;
   color: #71808c;
 }
+
+/* Record page layout tweaks */
+.record-form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.field-label-hint { color: #7a8792; font-weight: 600; }
+.selected-appt-banner.warning { background: #fff8ef; border-color: #f2d8a8; color: #7a5a1f; }
+.record-side-panel-recording { display: flex; flex-direction: column; gap: 16px; }
+.record-controls-stack { flex-direction: column; align-items: flex-start; }
+.record-timer-large { font-size: 40px; }
+.record-mic-note { font-size: 13px; color: #667784; }
+.record-buttons-stack .btn-record,
+.record-buttons-stack .btn-stop,
+.btn-record-large { width: 100%; justify-content: center; padding: 16px 20px; font-size: 16px; }
+.record-side-hint { font-size: 13px; color: #6a7884; background: #f7f9f9; border: 1px solid #e7ecec; border-radius: 10px; padding: 10px 12px; }
+.record-side-hint.warning { color: #7a5a1f; background: #fff8ef; border-color: #f2d8a8; }
+
+@media (max-width: 1100px) {
+  .record-form-grid-3 { grid-template-columns: 1fr; }
+}
