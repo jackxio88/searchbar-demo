@@ -39,6 +39,7 @@ export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [recordContext, setRecordContext] = useState<{ patientId: string | null; appointmentId: string | null }>({ patientId: null, appointmentId: null });
   const [scheduleDraftDate, setScheduleDraftDate] = useState<string | null>(null);
+  const [pageKey, setPageKey] = useState(0);
 
   const docMenuRef = useRef<HTMLDivElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
@@ -122,6 +123,7 @@ export default function App() {
 
   function navigate(next: Page) {
     setPage(next);
+    setPageKey((k) => k + 1);
     setDocMenuOpen(false);
     setAccountOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -402,7 +404,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main">
+      <main className="main" key={pageKey}>
         {page === 'home' && (
           <HomePage
             accountName={account.displayName}

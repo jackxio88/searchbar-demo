@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# Searchbar Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small React + TypeScript demo for a medical practice, centered on a prominent search experience. It includes a landing search, schedule, patient directory/charts, notes, and a demo recording flow that creates encounters.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the URL printed by Vite (usually `http://localhost:5173`).
+
+## Scripts
+
+```bash
+npm run build    # typecheck + production build
+npm run preview  # preview the production build
+npm run lint     # run oxlint
+```
+
+## Data and persistence
+
+- The app fetches starting mock data from `/api/data`.
+- In plain Vite dev there is no serverless function, so the app uses the bundled fallback data in `src/data/fallback.ts`.
+- Changes (account, patients, appointments, encounters) are stored in `localStorage` through `src/services/backend.ts`.
+- The recording flow is demo-only: audio stays in the browser and is never uploaded.
+
+## Deploy
+
+The project is Vercel-compatible. `api/data.js` serves the mock starting data as a serverless function.
