@@ -1853,7 +1853,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span>© 2026 Willow Grove Medical Practice (demo)</span>
+        <span>© 2026 {account.practiceName} (demo)</span>
         <span className="footer-dot">•</span>
         <span>Searchbar Demo</span>
       </footer>
