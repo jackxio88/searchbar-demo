@@ -67,10 +67,10 @@ export function RecordPage({
   const patientAppointments = useMemo(() => {
     if (!patientId) return [];
     return appointments
-      .filter((a) => a.patientId === patientId)
+      .filter((a) => a.patientId === patientId && (!a.encounterId || a.encounterId === currentEncounterId))
       .slice()
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  }, [appointments, patientId]);
+  }, [appointments, patientId, currentEncounterId]);
 
   const filteredPatients = useMemo(() => {
     const q = patientQuery.trim().toLowerCase();
@@ -94,9 +94,11 @@ export function RecordPage({
   useEffect(() => {
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
       const appt = appointments.find((a) => a.id === appointmentId);
-      if (!appt || appt.patientId !== patientId) setAppointmentId('');
+      if (!appt || appt.patientId !== patientId || (appt.encounterId && appt.encounterId !== currentEncounterId)) {
+        setAppointmentId('');
+      }
     }
-  }, [patientId, patientAppointments, appointmentId, appointments]);
+  }, [patientId, patientAppointments, appointmentId, appointments, currentEncounterId]);
 
   useEffect(() => {
     return () => {
@@ -114,7 +116,9 @@ export function RecordPage({
 
   const selectedPatient = patients.find((p) => p.id === patientId);
   const selectedAppointment = appointments.find((a) => a.id === appointmentId);
-  const appointmentHasEncounter = Boolean(selectedAppointment?.encounterId);
+  const appointmentHasEncounter = Boolean(
+    selectedAppointment?.encounterId && selectedAppointment.encounterId !== currentEncounterId
+  );
 
   async function startRecording() {
     setError(null);
@@ -298,7 +302,7 @@ export function RecordPage({
                 <option value="">{patientId ? 'Walk-in / no appointment (create one)' : 'Select a patient first'}</option>
                 {patientAppointments.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {formatDateShort(a.date)} {formatTime(a.time)} — {a.type} {a.encounterId ? '(encounter linked)' : ''}
+                    {formatDateShort(a.date)} {formatTime(a.time)} — {a.type}
                   </option>
                 ))}
               </select>
@@ -370,10 +374,9 @@ export function RecordPage({
           </div>
 
           {selectedAppointment && (
-            <div className={`selected-appt-banner ${appointmentHasEncounter ? 'warning' : ''}`}>
+            <div className="selected-appt-banner">
               <span>
                 <strong>Linked appointment:</strong> {selectedAppointment.type} • {formatDateLong(selectedAppointment.date)} at {formatTime(selectedAppointment.time)}
-                {appointmentHasEncounter ? ' • This appointment already has an encounter linked.' : ''}
               </span>
               <StatusPill status={selectedAppointment.status} />
             </div>
@@ -495,7 +498,6 @@ export function RecordPage({
           </div>
 
           {!patientId && <div className="record-side-hint">Select a patient to enable recording.</div>}
-          {appointmentHasEncounter && <div className="record-side-hint warning">This appointment already has an encounter. Recording is disabled.</div>}
           {error && <div className="inline-error">{error}</div>}
 
           {audioUrl && status === 'recorded' && (
