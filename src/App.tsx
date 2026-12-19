@@ -18,6 +18,7 @@ import { ChatbotPanel } from './components/ChatbotPanel';
 import { AccountSettings } from './components/AccountSettings';
 import { CreatePatientModal } from './components/CreatePatientModal';
 import { ModalFrame } from './components/ModalFrame';
+import { SearchHotkeys } from './components/SearchHotkeys';
 import { HomePage } from './pages/HomePage';
 import { SchedulePage } from './pages/SchedulePage';
 import { PatientsPage } from './pages/PatientsPage';
@@ -486,6 +487,7 @@ export default function App() {
               onSelect={handleSearchSelect}
               onClose={() => setFloatingSearchOpen(false)}
             />
+            <SearchHotkeys />
           </div>
         </ModalFrame>
       )}

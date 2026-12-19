@@ -2,6 +2,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Page, Patient } from '../types';
 import { colorForPatient, displayPatientName, initials, patientIdentifier } from '../lib/patient';
+import { SearchHotkeys } from './SearchHotkeys';
 
 const ACTIONS = [
   { id: 'record', label: 'Record a session', description: 'Start a visit recording', icon: '●', page: 'record' as Page, keywords: 'record session mic microphone visit encounter' },
@@ -222,12 +223,7 @@ export const SearchBox = forwardRef<SearchBoxHandle, {
             <div className="search-empty">No matching actions or patients. You can still ask Chatbot.</div>
           )}
 
-          <div className="search-footer">
-            <span className="search-footer-hint"><kbd>↑</kbd><kbd>↓</kbd> to move</span>
-            <span className="search-footer-hint"><kbd>↵</kbd> to open</span>
-            <span className="search-footer-hint"><kbd>1</kbd>-<kbd>9</kbd> to pick</span>
-            <span className="search-footer-hint"><kbd>Esc</kbd> to close</span>
-          </div>
+          {variant === 'hero' && <SearchHotkeys />}
         </div>
       )}
     </div>
