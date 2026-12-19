@@ -1,0 +1,59 @@
+export type Patient = {
+  id: string;
+  name: string;
+  dob: string;
+  phone: string;
+  email: string;
+  status: 'Active' | 'New' | 'Inactive';
+  lastVisit: string;
+  primaryProvider: string;
+};
+
+export type Appointment = {
+  id: string;
+  patientId: string;
+  patientName: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  durationMin: number;
+  type: string;
+  provider: string;
+  status: 'Scheduled' | 'Confirmed' | 'Pending' | 'Checked in' | 'Completed' | 'Cancelled';
+  encounterId?: string;
+};
+
+export type Encounter = {
+  id: string;
+  patientId: string;
+  appointmentId?: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  durationMin: number;
+  type: string;
+  provider: string;
+  status: 'In progress' | 'Completed';
+  summary: string;
+};
+
+export type Note = {
+  id: string;
+  patientId: string;
+  patientName: string;
+  date: string;
+  title: string;
+  summary: string;
+  author: string;
+};
+
+export type AppData = {
+  patients: Patient[];
+  appointments: Appointment[];
+  notes: Note[];
+  encounters: Encounter[];
+};
+
+export type Page = 'home' | 'schedule' | 'patients' | 'patient-chart' | 'notes' | 'record';
+
+export type Account = {
+  displayName: string;
+};

@@ -1,0 +1,92 @@
+:root {
+  /* Brand */
+  --teal-900: #123b3a;
+  --teal-800: #1a5c59;
+  --teal-700: #1f6f6a;
+  --teal-100: #e8f3f2;
+  --teal-50: #f2f8f8;
+
+  /* Neutrals */
+  --ink: #1f2d3a;
+  --ink-muted: #5f6f7d;
+  --ink-soft: #7a8794;
+  --paper: #f6f8f7;
+  --surface: #ffffff;
+  --surface-alt: #fbfcfc;
+  --line: #dfe7e6;
+  --line-light: #e9efee;
+
+  /* Status / accents */
+  --danger: #c94545;
+  --danger-dark: #b33a3a;
+  --danger-soft: #fdecec;
+  --success: #2f8f6b;
+  --warn: #c98a2a;
+  --info: #4a7fb5;
+
+  --shadow-sm: 0 1px 2px rgba(31, 45, 58, 0.04), 0 2px 6px rgba(31, 45, 58, 0.03);
+  --shadow: 0 8px 24px rgba(31, 45, 58, 0.08), 0 2px 6px rgba(31, 45, 58, 0.04);
+  --shadow-lg: 0 16px 40px rgba(31, 45, 58, 0.14), 0 4px 10px rgba(31, 45, 58, 0.06);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: "Avenir Next", "Avenir", "Segoe UI", "Trebuchet MS", sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  background: var(--paper);
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img, svg {
+  display: block;
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: var(--teal-700);
+  text-decoration: none;
+}
+
+/* Utility */
+.muted { color: var(--ink-muted); }
