@@ -1,8 +1,8 @@
-/** Account settings modal for display/practice name (persisted via backend service). */
+/** Account settings popover for display/practice name (persisted via backend service). */
 import { useState } from 'react';
 import type { Account } from '../types';
 
-export function AccountSettings({ account, onSave, onReset, onClose }: { account: Account; onSave: (account: Account) => void | Promise<void>; onReset: () => void; onClose: () => void; }) {
+export function AccountSettings({ account, onSave, onReset, onClose }: { account: Account; onSave: (account: Account) => void; onReset: () => void; onClose: () => void; }) {
   const [name, setName] = useState(account.displayName);
   const [practiceName, setPracticeName] = useState(account.practiceName);
   return (

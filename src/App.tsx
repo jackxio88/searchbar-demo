@@ -435,7 +435,18 @@ export default function App() {
 
       {floatingSearchOpen && (
         <ModalFrame title="Search" subtitle="Find patients, actions, or ask Chatbot" onClose={() => setFloatingSearchOpen(false)} wide>
-          <SearchBox autoFocus variant="floating" patients={data.patients} onSelect={(sel) => { setFloatingSearchOpen(false); handleSearchSelect(sel); }} page={page} />
+          <div className="floating-search-wrap">
+            <SearchBox
+              variant="floating"
+              patients={data.patients}
+              autoFocus
+              page={page}
+              contextPatient={page === 'patient-chart' ? selectedPatient : null}
+              onSelect={handleSearchSelect}
+              onClose={() => setFloatingSearchOpen(false)}
+            />
+            <p className="floating-hint">Tip: You can also press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open search.</p>
+          </div>
         </ModalFrame>
       )}
 
