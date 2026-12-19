@@ -1,5 +1,6 @@
 export type Patient = {
   id: string;
+  patientId: string; // User-facing numeric identifier, e.g. 0001
   name: string;
   preferredName?: string;
   dob: string;
@@ -16,6 +17,7 @@ export type Patient = {
 export type NewPatientInput = {
   firstName: string;
   lastName: string;
+  patientId?: string;
   preferredName?: string;
   dob?: string;
   phone?: string;

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Appointment, Encounter, Note, Patient } from '../types';
 import { StatusPill } from '../components/StatusPill';
 import { formatDateLong, formatDateShort, formatTime, localDateKey } from '../lib/date';
-import { colorForPatient, displayPatientName, initials } from '../lib/patient';
+import { colorForPatient, displayPatientName, formatPatientId, initials, patientIdentifier } from '../lib/patient';
 
 export function PatientChartPage({
   patient,
@@ -67,7 +67,12 @@ export function PatientChartPage({
 
   async function save() {
     setSaving(true);
-    await onSavePatient({ ...draft, preferredName: (draft.preferredName || '').trim(), avatarColor: draft.avatarColor || colorForPatient(patient) });
+    await onSavePatient({
+      ...draft,
+      patientId: formatPatientId(draft.patientId) || patientIdentifier(patient),
+      preferredName: (draft.preferredName || '').trim(),
+      avatarColor: draft.avatarColor || colorForPatient(patient),
+    });
     setSaving(false);
     setEditing(false);
   }
@@ -77,7 +82,7 @@ export function PatientChartPage({
   }
 
   const chartSections = [
-    { id: 'section-profile', label: 'Profile & contacts', count: null as number | null, keywords: 'profile contacts demographics personal info name dob phone email status' },
+    { id: 'section-profile', label: 'Profile & contacts', count: null as number | null, keywords: 'profile contacts demographics personal info name patient id dob phone email status' },
     { id: 'section-encounters', label: 'Encounters', count: patientEncounters.length, keywords: 'encounters visits sessions records' },
     { id: 'section-appointments', label: 'Appointments', count: patientAppointments.length, keywords: 'appointments schedule visits upcoming' },
     { id: 'section-notes', label: 'Notes', count: patientNotes.length, keywords: 'notes documentation summaries' },
@@ -101,7 +106,7 @@ export function PatientChartPage({
               <StatusPill status={patient.status} />
             </div>
             <div className="chart-topbar-meta">
-              <span><strong>DOB</strong> {formatDateShort(patient.dob)}</span>
+              <span><strong>ID</strong> {patientIdentifier(patient)}</span>
               <span><strong>Phone</strong> {patient.phone || '—'}</span>
               <span><strong>Email</strong> {patient.email || '—'}</span>
               <span><strong>Next visit</strong> {nextVisit ? `${formatDateShort(nextVisit.date)} ${formatTime(nextVisit.time)}` : 'No upcoming visit'}</span>
@@ -178,6 +183,7 @@ export function PatientChartPage({
 
             {!editing ? (
               <div className="detail-grid profile-grid">
+                <div className="detail-field"><span className="detail-label">Patient ID</span><span className="detail-value">{patientIdentifier(patient)}</span></div>
                 <div className="detail-field"><span className="detail-label">Full name</span><span className="detail-value">{patient.name}</span></div>
                 <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{patient.preferredName || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Date of birth</span><span className="detail-value">{formatDateShort(patient.dob)}</span></div>
@@ -189,6 +195,7 @@ export function PatientChartPage({
               </div>
             ) : (
               <div className="edit-grid profile-edit-grid">
+                <label className="field"><span className="field-label">Patient ID</span><input className="text-input" inputMode="numeric" value={draft.patientId || ''} onChange={(e) => setDraft({ ...draft, patientId: e.target.value.replace(/\D/g, '').slice(0, 4) })} placeholder="0001" /></label>
                 <label className="field"><span className="field-label">Full name</span><input className="text-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Preferred name (optional)</span><input className="text-input" value={draft.preferredName || ''} onChange={(e) => setDraft({ ...draft, preferredName: e.target.value })} placeholder="e.g. Ben" /></label>
                 <label className="field"><span className="field-label">Date of birth</span><input className="text-input" type="date" value={draft.dob} onChange={(e) => setDraft({ ...draft, dob: e.target.value })} /></label>

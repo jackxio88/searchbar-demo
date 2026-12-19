@@ -6,7 +6,7 @@ import { normalizePatient } from './patient';
 export function normalizeData(data: AppData): AppData {
   return {
     ...data,
-    patients: (data.patients || []).map(normalizePatient),
+    patients: (data.patients || []).map((p, i) => normalizePatient(p, i)),
     appointments: data.appointments || [],
     notes: data.notes || [],
     encounters: data.encounters || [],

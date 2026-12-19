@@ -10,7 +10,7 @@ import type { Account, AppData, Appointment, Encounter, NewPatientInput, Page, P
 import { FALLBACK_DATA } from './data/fallback';
 import { localDateKey, nowParts } from './lib/date';
 import { makeId } from './lib/id';
-import { AVATAR_COLORS } from './lib/patient';
+import { AVATAR_COLORS, formatPatientId, nextPatientId } from './lib/patient';
 import { normalizeData, seedAppointmentsFromToday } from './lib/data';
 import { SearchBox } from './components/SearchBox';
 import type { SearchBoxHandle, SearchSelection } from './components/SearchBox';
@@ -175,6 +175,7 @@ export default function App() {
     if (!fullName) return;
     const patient: Patient = {
       id: makeId('p'),
+      patientId: formatPatientId(draft.patientId || '') || nextPatientId(data.patients),
       name: fullName,
       preferredName: (draft.preferredName || '').trim(),
       dob: draft.dob || '1990-01-01',

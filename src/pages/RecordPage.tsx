@@ -4,7 +4,7 @@ import type { Appointment, Encounter, NewPatientInput, Patient } from '../types'
 import { StatusPill } from '../components/StatusPill';
 import { CreatePatientModal } from '../components/CreatePatientModal';
 import { formatDateLong, formatDateShort, formatTime } from '../lib/date';
-import { colorForPatient, displayPatientName, fullNameSort, initials } from '../lib/patient';
+import { colorForPatient, displayPatientName, fullNameSort, initials, patientIdentifier } from '../lib/patient';
 
 export function RecordPage({
   patients,
@@ -76,7 +76,7 @@ export function RecordPage({
     const q = patientQuery.trim().toLowerCase();
     const sorted = patients.slice().sort(fullNameSort);
     if (!q) return sorted;
-    return sorted.filter((p) => `${p.name} ${p.preferredName || ''} ${p.dob} ${p.phone}`.toLowerCase().includes(q));
+    return sorted.filter((p) => `${p.name} ${p.preferredName || ''} ${patientIdentifier(p)} ${p.phone}`.toLowerCase().includes(q));
   }, [patients, patientQuery]);
 
   const appointmentTypeOptions = useMemo(() => {
@@ -215,7 +215,7 @@ export function RecordPage({
                     <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(selectedPatient) }}>{initials(selectedPatient.name)}</span>
                     <span className="patient-picker-link-text">
                       <span className="patient-picker-name">{displayPatientName(selectedPatient)}</span>
-                      <span className="patient-picker-meta">DOB {formatDateShort(selectedPatient.dob)}</span>
+                      <span className="patient-picker-meta">ID {patientIdentifier(selectedPatient)}</span>
                     </span>
                   </button>
                   <button
@@ -280,7 +280,7 @@ export function RecordPage({
                             <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
                             <span>
                               <span className="combo-item-label">{displayPatientName(p)}</span>
-                              <span className="combo-item-desc">DOB {formatDateShort(p.dob)} • {p.status}</span>
+                              <span className="combo-item-desc">ID {patientIdentifier(p)} • {p.status}</span>
                             </span>
                           </button>
                         ))}
@@ -420,6 +420,7 @@ export function RecordPage({
                 )
               ) : activeTab === 'demographics' ? (
                 <div className="detail-grid compact record-detail-grid">
+                  <div className="detail-field"><span className="detail-label">Patient ID</span><span className="detail-value">{patientIdentifier(selectedPatient)}</span></div>
                   <div className="detail-field"><span className="detail-label">Name</span><span className="detail-value">{selectedPatient.name}</span></div>
                   <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{selectedPatient.preferredName || '—'}</span></div>
                   <div className="detail-field"><span className="detail-label">DOB</span><span className="detail-value">{formatDateShort(selectedPatient.dob)}</span></div>

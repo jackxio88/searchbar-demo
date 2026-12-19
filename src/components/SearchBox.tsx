@@ -1,8 +1,7 @@
 /** Global/patient-aware search box with keyboard navigation, shortcuts, and create-patient action. */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Page, Patient } from '../types';
-import { colorForPatient, displayPatientName, initials } from '../lib/patient';
-import { formatDateShort } from '../lib/date';
+import { colorForPatient, displayPatientName, initials, patientIdentifier } from '../lib/patient';
 
 const ACTIONS = [
   { id: 'record', label: 'Record a session', description: 'Start a visit recording', icon: '●', page: 'record' as Page, keywords: 'record session mic microphone visit encounter' },
@@ -54,7 +53,7 @@ export const SearchBox = forwardRef<SearchBoxHandle, {
   const patientMatches = useMemo(() => {
     if (!q) return [] as Patient[];
     return patients.filter((p) => {
-      const hay = `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.dob}`.toLowerCase();
+      const hay = `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${patientIdentifier(p)}`.toLowerCase();
       return hay.includes(q);
     }).slice(0, 5);
   }, [patients, q]);
@@ -86,7 +85,7 @@ export const SearchBox = forwardRef<SearchBoxHandle, {
   const rows: Row[] = [];
   contextualActions.forEach((a) => rows.push({ key: `ctx-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: a.payload, section: 'context' }));
   actionMatches.forEach((a) => rows.push({ key: `a-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: { kind: 'action', page: a.page }, section: 'actions' }));
-  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • DOB ${formatDateShort(p.dob)}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
+  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • ID ${patientIdentifier(p)}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
   if (canCreatePatient) {
     const name = query.trim();
     rows.push({ key: `create-${name.toLowerCase()}`, label: `Create new patient "${name}"`, description: 'Add a new patient record', icon: '+', kind: 'create', payload: { kind: 'create-patient', name }, section: 'patients' });
@@ -126,7 +125,7 @@ export const SearchBox = forwardRef<SearchBoxHandle, {
     else if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {
       const idx = Number(e.key) - 1;
       // Use number shortcuts when dropdown is open and the user hasn't typed a query,
-      // so numeric search (e.g. phone/DOB) still works while typing.
+      // so numeric search (e.g. phone/patient ID) still works while typing.
       if (showDropdown && !query.trim() && idx < rows.length) { e.preventDefault(); pick(rows[idx].payload); }
     }
   }

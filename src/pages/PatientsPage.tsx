@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { Appointment, Patient } from '../types';
 import { StatusPill } from '../components/StatusPill';
 import { formatDateShort, formatTime } from '../lib/date';
-import { colorForPatient, displayPatientName, fullNameSort, initials } from '../lib/patient';
+import { colorForPatient, displayPatientName, fullNameSort, initials, patientIdentifier } from '../lib/patient';
 
 type PatientFilter = 'all' | 'active' | 'new' | 'inactive' | 'recent';
 
@@ -51,7 +51,7 @@ export function PatientsPage({
       })
       .filter((p) => {
         if (!q) return true;
-        return `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.status} ${p.primaryProvider} ${p.dob}`.toLowerCase().includes(q);
+        return `${p.name} ${p.preferredName || ''} ${p.email} ${p.phone} ${p.status} ${p.primaryProvider} ${patientIdentifier(p)}`.toLowerCase().includes(q);
       });
   }, [patients, query, filter]);
 
@@ -127,7 +127,7 @@ export function PatientsPage({
               <div className="patient-table-head">
                 <span>Patient</span>
                 <span>Status</span>
-                <span>DOB</span>
+                <span>Patient ID</span>
                 <span>Last visit</span>
                 <span>Next appointment</span>
               </div>
@@ -139,11 +139,11 @@ export function PatientsPage({
                       <span className="avatar-icon avatar-lg avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
                       <span>
                         <span className="patient-list-name">{displayPatientName(p)}</span>
-                        <span className="patient-list-meta">DOB {formatDateShort(p.dob)} • {p.phone}</span>
+                        <span className="patient-list-meta">ID {patientIdentifier(p)} • {p.phone}</span>
                       </span>
                     </span>
                     <span><StatusPill status={p.status} /></span>
-                    <span className="table-muted">{formatDateShort(p.dob)}</span>
+                    <span className="table-muted">{patientIdentifier(p)}</span>
                     <span className="table-muted">{formatDateShort(p.lastVisit)}</span>
                     <span className="table-muted">{next ? `${formatDateShort(next.date)} ${formatTime(next.time)}` : '—'}</span>
                   </button>

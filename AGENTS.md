@@ -82,6 +82,7 @@ index.html               # HTML shell / page title
   - `getEncounters()` / `saveEncounters()`
   - `resetDemoData()`
 - When adding new persisted fields, extend `src/services/backend.ts` and keep the UI talking to that service layer.
+- Patients have a user-facing numeric `patientId` (e.g. `0001`); the internal `id` remains the key used by appointments/encounters/notes. Use `patientId` instead of DOB for partial identification in search and lists.
 
 ## UI/behavior notes
 
