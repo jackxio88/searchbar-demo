@@ -624,7 +624,6 @@ function SchedulePage({
     <div className="page">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Care coordination</p>
           <h1 className="page-title">Schedule</h1>
           <p className="page-subtitle">See patient appointments and plan the day.</p>
         </div>
@@ -746,10 +745,12 @@ function PatientsPage({
   patients,
   appointments,
   onOpenPatient,
+  onCreatePatient,
 }: {
   patients: Patient[];
   appointments: Appointment[];
   onOpenPatient: (patientId: string) => void;
+  onCreatePatient: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<PatientFilter>('all');
@@ -809,7 +810,6 @@ function PatientsPage({
     <div className="page">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Care directory</p>
           <h1 className="page-title">Patients</h1>
           <p className="page-subtitle">Browse the patient list and open a chart.</p>
         </div>
@@ -820,6 +820,7 @@ function PatientsPage({
             </span>
             <input className="text-input search-inline" placeholder="Search patients..." value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
+          <button className="btn-primary" onClick={onCreatePatient}>New patient</button>
         </div>
       </div>
 
@@ -899,6 +900,7 @@ function PatientChartPage({
   onSavePatient,
   onOpenRecord,
   onOpenRecordForAppointment,
+  onScheduleAppointment,
 }: {
   patient: Patient;
   appointments: Appointment[];
@@ -908,11 +910,22 @@ function PatientChartPage({
   onSavePatient: (patient: Patient) => Promise<void>;
   onOpenRecord: (patientId: string) => void;
   onOpenRecordForAppointment: (appointmentId: string) => void;
+  onScheduleAppointment: (patientId: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Patient>(patient);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { setDraft(patient); setEditing(false); }, [patient.id]);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => { setDraft(patient); setEditing(false); setActionsOpen(false); }, [patient.id]);
+  useEffect(() => {
+    function onDocDown(e: MouseEvent) {
+      if (actionsRef.current && !actionsRef.current.contains(e.target as Node)) setActionsOpen(false);
+    }
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, []);
 
   const patientAppointments = appointments
     .filter((a) => a.patientId === patient.id)
@@ -924,69 +937,146 @@ function PatientChartPage({
     .filter((n) => n.patientId === patient.id)
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nextVisit = appointments
+    .filter((a) => a.patientId === patient.id && a.status !== 'Cancelled' && a.status !== 'Completed')
+    .filter((a) => {
+      if (a.date > todayKey) return true;
+      if (a.date < todayKey) return false;
+      const [h, m] = a.time.split(':').map(Number);
+      return (h * 60 + m) >= nowMinutes;
+    })
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || null;
+
   async function save() {
     setSaving(true);
-    await onSavePatient(draft);
+    await onSavePatient({ ...draft, preferredName: (draft.preferredName || '').trim(), avatarColor: draft.avatarColor || colorForPatient(patient) });
     setSaving(false);
     setEditing(false);
   }
 
+  function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   return (
-    <div className="page">
-      <div className="page-header chart-header">
-        <div>
-          <button className="back-link" onClick={onBack}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>
-            Back to patients
-          </button>
-          <p className="eyebrow">Patient chart</p>
-          <div className="chart-title-row">
-            <span className="avatar-icon avatar-xl avatar-fill" style={{ backgroundColor: colorForPatient(patient) }}>{initials(patient.name)}</span>
-            <div>
-              <h1 className="page-title">{displayPatientName(patient)}</h1>
-              <p className="page-subtitle">DOB {formatDateShort(patient.dob)} • {patient.primaryProvider} • ID {patient.id.toUpperCase()}</p>
+    <div className="page patient-chart-page">
+      <button className="back-link" onClick={onBack}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6"/></svg>
+        Back to patients
+      </button>
+
+      <div className="panel chart-topbar">
+        <div className="chart-topbar-left">
+          <span className="avatar-icon avatar-xl avatar-fill" style={{ backgroundColor: colorForPatient(patient) }}>{initials(patient.name)}</span>
+          <div className="chart-topbar-ident">
+            <div className="chart-name-row">
+              <h1 className="chart-patient-name">{displayPatientName(patient)}</h1>
+              <StatusPill status={patient.status} />
+            </div>
+            <div className="chart-topbar-meta">
+              <span><strong>DOB</strong> {formatDateShort(patient.dob)}</span>
+              <span><strong>Phone</strong> {patient.phone || '—'}</span>
+              <span><strong>Email</strong> {patient.email || '—'}</span>
+              <span><strong>Next visit</strong> {nextVisit ? `${formatDateShort(nextVisit.date)} ${formatTime(nextVisit.time)}` : 'No upcoming visit'}</span>
             </div>
           </div>
         </div>
-        <div className="page-header-actions">
-          <button className="btn-record" onClick={() => onOpenRecord(patient.id)}><span className="btn-record-dot" />Record session</button>
-          {!editing ? (
-            <button className="btn-secondary" onClick={() => { setDraft(patient); setEditing(true); }}>Edit patient</button>
-          ) : (
-            <div className="edit-actions">
-              <button className="btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-              <button className="btn-ghost btn-small" onClick={() => { setDraft(patient); setEditing(false); }}>Cancel</button>
+
+        <div className="chart-topbar-right" ref={actionsRef}>
+          <button className="btn-secondary" onClick={() => setActionsOpen((o) => !o)} aria-haspopup="menu" aria-expanded={actionsOpen}>
+            Actions
+            <svg className={`chevron ${actionsOpen ? 'open' : ''}`} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          {actionsOpen && (
+            <div className="menu chart-actions-menu" role="menu">
+              <button role="menuitem" className="menu-item" onClick={() => { onScheduleAppointment(patient.id); setActionsOpen(false); }}>
+                <span className="menu-item-icon">▦</span>
+                <span>
+                  <span className="menu-item-label">Schedule appointment</span>
+                  <span className="menu-item-desc">Create an appointment for this patient</span>
+                </span>
+              </button>
+              <button role="menuitem" className="menu-item" onClick={() => { onOpenRecord(patient.id); setActionsOpen(false); }}>
+                <span className="menu-item-icon">●</span>
+                <span>
+                  <span className="menu-item-label">Record visit</span>
+                  <span className="menu-item-desc">Start a visit recording for this patient</span>
+                </span>
+              </button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="chart-summary-grid">
-        <div className="panel summary-card">
-          <div className="summary-label">Status</div>
-          <div className="summary-value"><StatusPill status={patient.status} /></div>
-          <div className="summary-meta">Last visit {formatDateShort(patient.lastVisit)}</div>
-        </div>
-        <div className="panel summary-card">
-          <div className="summary-label">Contact</div>
-          <div className="summary-value-text">{patient.phone}</div>
-          <div className="summary-meta">{patient.email}</div>
-        </div>
-        <div className="panel summary-card">
-          <div className="summary-label">Appointments</div>
-          <div className="summary-value-number">{patientAppointments.length}</div>
-          <div className="summary-meta">On the patient schedule</div>
-        </div>
-        <div className="panel summary-card">
-          <div className="summary-label">Encounters</div>
-          <div className="summary-value-number">{patientEncounters.length}</div>
-          <div className="summary-meta">Recorded visits</div>
-        </div>
-      </div>
+      <div className="chart-sections-layout">
+        <aside className="panel chart-section-nav">
+          <div className="panel-header-row"><span className="panel-title">On this page</span></div>
+          <div className="chart-section-nav-list">
+            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-profile')}>Profile & contacts</button>
+            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-encounters')}>Encounters <span className="nav-count">{patientEncounters.length}</span></button>
+            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-appointments')}>Appointments <span className="nav-count">{patientAppointments.length}</span></button>
+            <button className="chart-section-nav-item" onClick={() => scrollToSection('section-notes')}>Notes <span className="nav-count">{patientNotes.length}</span></button>
+          </div>
+        </aside>
 
-      <div className="chart-layout">
-        <div className="chart-main">
-          <section className="panel chart-section">
+        <div className="chart-sections-main">
+          <section className="panel chart-section" id="section-profile">
+            <div className="panel-header-row">
+              <div>
+                <span className="panel-title">Profile & contacts</span>
+                <span className="panel-subtle"> • Personal and contact information</span>
+              </div>
+              {!editing ? (
+                <button className="btn-secondary btn-small" onClick={() => { setDraft(patient); setEditing(true); }}>Edit profile</button>
+              ) : (
+                <div className="edit-actions">
+                  <button className="btn-primary btn-small" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                  <button className="btn-ghost btn-small" onClick={() => { setDraft(patient); setEditing(false); }}>Cancel</button>
+                </div>
+              )}
+            </div>
+
+            {!editing ? (
+              <div className="detail-grid profile-grid">
+                <div className="detail-field"><span className="detail-label">Full name</span><span className="detail-value">{patient.name}</span></div>
+                <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{patient.preferredName || '—'}</span></div>
+                <div className="detail-field"><span className="detail-label">Date of birth</span><span className="detail-value">{formatDateShort(patient.dob)}</span></div>
+                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone || '—'}</span></div>
+                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email || '—'}</span></div>
+                <div className="detail-field"><span className="detail-label">Primary provider</span><span className="detail-value">{patient.primaryProvider}</span></div>
+                <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{patient.status}</span></div>
+                <div className="detail-field"><span className="detail-label">Last visit</span><span className="detail-value">{formatDateShort(patient.lastVisit)}</span></div>
+                <div className="detail-field"><span className="detail-label">Avatar color</span><span className="detail-value"><span className="color-swatch" style={{ backgroundColor: colorForPatient(patient) }} /> {colorForPatient(patient)}</span></div>
+              </div>
+            ) : (
+              <div className="edit-grid profile-edit-grid">
+                <label className="field"><span className="field-label">Full name</span><input className="text-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Preferred name (optional)</span><input className="text-input" value={draft.preferredName || ''} onChange={(e) => setDraft({ ...draft, preferredName: e.target.value })} placeholder="e.g. Ben" /></label>
+                <label className="field"><span className="field-label">Date of birth</span><input className="text-input" type="date" value={draft.dob} onChange={(e) => setDraft({ ...draft, dob: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Phone</span><input className="text-input" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Email</span><input className="text-input" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Primary provider</span><input className="text-input" value={draft.primaryProvider} onChange={(e) => setDraft({ ...draft, primaryProvider: e.target.value })} /></label>
+                <label className="field"><span className="field-label">Status</span>
+                  <select className="select-input" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Patient['status'] })}>
+                    <option value="Active">Active</option>
+                    <option value="New">New</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </label>
+                <label className="field"><span className="field-label">Avatar color</span>
+                  <div className="color-picker-row">
+                    <input className="color-input" type="color" value={draft.avatarColor || colorForPatient(patient)} onChange={(e) => setDraft({ ...draft, avatarColor: e.target.value })} />
+                    <span className="color-picker-value">{draft.avatarColor || colorForPatient(patient)}</span>
+                  </div>
+                </label>
+              </div>
+            )}
+          </section>
+
+          <section className="panel chart-section" id="section-encounters">
             <div className="panel-header-row">
               <div>
                 <span className="panel-title">Encounters</span>
@@ -1018,17 +1108,18 @@ function PatientChartPage({
             )}
           </section>
 
-          <section className="panel chart-section">
+          <section className="panel chart-section" id="section-appointments">
             <div className="panel-header-row">
               <div>
                 <span className="panel-title">Appointments</span>
                 <span className="panel-subtle"> • Scheduled care for this patient</span>
               </div>
+              <button className="btn-secondary btn-small" onClick={() => onScheduleAppointment(patient.id)}>Schedule appointment</button>
             </div>
             {patientAppointments.length === 0 ? (
               <div className="empty-state small">
                 <div className="empty-title">No appointments</div>
-                <div className="empty-text">Create one from the Schedule page.</div>
+                <div className="empty-text">Schedule an appointment for this patient.</div>
               </div>
             ) : (
               <div className="chart-list">
@@ -1053,7 +1144,7 @@ function PatientChartPage({
             )}
           </section>
 
-          <section className="panel chart-section">
+          <section className="panel chart-section" id="section-notes">
             <div className="panel-header-row">
               <span className="panel-title">Notes</span>
             </div>
@@ -1077,46 +1168,6 @@ function PatientChartPage({
             )}
           </section>
         </div>
-
-        <aside className="chart-side">
-          <section className="panel chart-section">
-            <div className="panel-header-row"><span className="panel-title">Patient details</span></div>
-            {!editing ? (
-              <div className="detail-grid single-col">
-                <div className="detail-field"><span className="detail-label">Full name</span><span className="detail-value">{patient.name}</span></div>
-                <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{patient.preferredName || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Date of birth</span><span className="detail-value">{formatDateShort(patient.dob)}</span></div>
-                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Primary provider</span><span className="detail-value">{patient.primaryProvider}</span></div>
-                <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{patient.status}</span></div>
-                <div className="detail-field"><span className="detail-label">Avatar color</span><span className="detail-value"><span className="color-swatch" style={{ backgroundColor: colorForPatient(patient) }} /> {colorForPatient(patient)}</span></div>
-              </div>
-            ) : (
-              <div className="edit-grid single-col">
-                <label className="field"><span className="field-label">Full name</span><input className="text-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Preferred name (optional)</span><input className="text-input" value={draft.preferredName || ''} onChange={(e) => setDraft({ ...draft, preferredName: e.target.value })} placeholder="e.g. Ben" /></label>
-                <label className="field"><span className="field-label">Date of birth</span><input className="text-input" type="date" value={draft.dob} onChange={(e) => setDraft({ ...draft, dob: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Phone</span><input className="text-input" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Email</span><input className="text-input" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Primary provider</span><input className="text-input" value={draft.primaryProvider} onChange={(e) => setDraft({ ...draft, primaryProvider: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Status</span>
-                  <select className="select-input" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Patient['status'] })}>
-                    <option value="Active">Active</option>
-                    <option value="New">New</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </label>
-                <label className="field"><span className="field-label">Avatar color</span>
-                  <div className="color-picker-row">
-                    <input className="color-input" type="color" value={draft.avatarColor || colorForPatient(patient)} onChange={(e) => setDraft({ ...draft, avatarColor: e.target.value })} />
-                    <span className="color-picker-value">{draft.avatarColor || colorForPatient(patient)}</span>
-                  </div>
-                </label>
-              </div>
-            )}
-          </section>
-        </aside>
       </div>
     </div>
   );
@@ -1150,7 +1201,6 @@ function NotesPage({ notes, patients }: { notes: Note[]; patients: Patient[] }) 
     <div className="page">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Documentation</p>
           <h1 className="page-title">Notes</h1>
           <p className="page-subtitle">Review visit notes and documentation.</p>
         </div>
@@ -1352,7 +1402,6 @@ function RecordPage({
     <div className="page">
       <div className="page-header">
         <div>
-          <p className="eyebrow eyebrow-record">Visit capture</p>
           <h1 className="page-title">Record a session</h1>
           <p className="page-subtitle">Choose a patient and capture a visit recording. Recording creates an encounter in the patient chart.</p>
         </div>
@@ -1834,7 +1883,7 @@ export default function App() {
           />
         )}
         {page === 'patients' && (
-          <PatientsPage patients={data.patients} appointments={data.appointments} onOpenPatient={openPatientChart} />
+          <PatientsPage patients={data.patients} appointments={data.appointments} onOpenPatient={openPatientChart} onCreatePatient={() => { const name = window.prompt('New patient name'); if (name && name.trim()) void handleCreatePatient(name.trim()); }} />
         )}
         {page === 'patient-chart' && selectedPatient && (
           <PatientChartPage
@@ -1846,6 +1895,7 @@ export default function App() {
             onSavePatient={handleSavePatient}
             onOpenRecord={openRecordForPatient}
             onOpenRecordForAppointment={openRecordForAppointment}
+            onScheduleAppointment={(patientId) => { setSelectedPatientId(patientId); setScheduleDraftDate(localDateKey(new Date())); navigate('schedule'); }}
           />
         )}
         {page === 'patient-chart' && !selectedPatient && (
