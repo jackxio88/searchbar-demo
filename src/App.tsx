@@ -1300,6 +1300,8 @@ function RecordPage({
   initialAppointmentId,
   onCreateEncounter,
   onCompleteEncounter,
+  onOpenPatient,
+  onCreatePatient,
 }: {
   patients: Patient[];
   appointments: Appointment[];
@@ -1308,12 +1310,15 @@ function RecordPage({
   initialAppointmentId: string | null;
   onCreateEncounter: (input: { patientId: string; appointmentId?: string; type?: string }) => Promise<Encounter>;
   onCompleteEncounter: (encounterId: string, durationMin: number) => Promise<void>;
+  onOpenPatient: (patientId: string) => void;
+  onCreatePatient: (name: string, opts?: { navigateToChart?: boolean }) => Promise<string | void>;
 }) {
   const [patientId, setPatientId] = useState(initialPatientId || '');
   const [appointmentId, setAppointmentId] = useState(initialAppointmentId || '');
-  const [patientQuery, setPatientQuery] = useState('');
   const [appointmentType, setAppointmentType] = useState('Follow-up');
-  const [apptTypeQuery, setApptTypeQuery] = useState('');
+  const [patientPickerOpen, setPatientPickerOpen] = useState(false);
+  const [patientQuery, setPatientQuery] = useState('');
+  const patientPickerRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<'idle' | 'recording' | 'recorded' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -1328,6 +1333,14 @@ function RecordPage({
 
   useEffect(() => { if (initialPatientId) setPatientId(initialPatientId); }, [initialPatientId]);
   useEffect(() => { if (initialAppointmentId) setAppointmentId(initialAppointmentId); }, [initialAppointmentId]);
+
+  useEffect(() => {
+    function onDocDown(e: MouseEvent) {
+      if (patientPickerRef.current && !patientPickerRef.current.contains(e.target as Node)) setPatientPickerOpen(false);
+    }
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, []);
 
   const patientAppointments = useMemo(() => {
     if (!patientId) return [];
@@ -1349,12 +1362,6 @@ function RecordPage({
     const fromData = appointments.map((a) => a.type).filter(Boolean);
     return Array.from(new Set([...base, ...fromData]));
   }, [appointments]);
-
-  const filteredAppointmentTypes = useMemo(() => {
-    const q = apptTypeQuery.trim().toLowerCase();
-    if (!q) return appointmentTypeOptions;
-    return appointmentTypeOptions.filter((t) => t.toLowerCase().includes(q));
-  }, [appointmentTypeOptions, apptTypeQuery]);
 
   useEffect(() => {
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
@@ -1467,19 +1474,86 @@ function RecordPage({
       <div className="record-layout">
         <div className="panel record-panel">
           <div className="record-form-grid record-form-grid-3">
-            <label className="field">
+            <div className="field" ref={patientPickerRef}>
               <span className="field-label">Patient <span className="field-label-hint">(select a patient)</span></span>
-              <input
-                className="text-input"
-                placeholder="Search patients..."
-                value={patientQuery}
-                onChange={(e) => setPatientQuery(e.target.value)}
-              />
-              <select className="select-input select-large" value={patientId} onChange={(e) => { setPatientId(e.target.value); setAppointmentId(''); }}>
-                <option value="">Select a patient...</option>
-                {filteredPatients.map((p) => <option key={p.id} value={p.id}>{displayPatientName(p)} ({formatDateShort(p.dob)})</option>)}
-              </select>
-            </label>
+              {selectedPatient ? (
+                <div className="patient-picker-selected">
+                  <button type="button" className="patient-picker-link" onClick={() => onOpenPatient(selectedPatient.id)}>
+                    <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(selectedPatient) }}>{initials(selectedPatient.name)}</span>
+                    <span className="patient-picker-link-text">
+                      <span className="patient-picker-name">{displayPatientName(selectedPatient)}</span>
+                      <span className="patient-picker-meta">DOB {formatDateShort(selectedPatient.dob)}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="patient-picker-clear"
+                    aria-label="Deselect patient"
+                    onClick={() => { setPatientId(''); setAppointmentId(''); setPatientQuery(''); setPatientPickerOpen(false); }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <div className="combo-wrap">
+                  <button
+                    type="button"
+                    className="text-input combo-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded={patientPickerOpen}
+                    onClick={() => { setPatientPickerOpen((o) => !o); }}
+                  >
+                    <span className="combo-placeholder">Select a patient...</span>
+                    <svg className={`chevron ${patientPickerOpen ? 'open' : ''}`} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  {patientPickerOpen && (
+                    <div className="combo-popover" role="listbox">
+                      <div className="combo-search-wrap">
+                        <input
+                          className="text-input combo-search"
+                          placeholder="Search patients..."
+                          value={patientQuery}
+                          onChange={(e) => setPatientQuery(e.target.value)}
+                          autoFocus
+                        />
+                      </div>
+                      <div className="combo-list">
+                        {patientQuery.trim() && (
+                          <button
+                            type="button"
+                            className="combo-item combo-item-create"
+                            onClick={async () => { const name = patientQuery.trim(); setPatientPickerOpen(false); setPatientQuery(''); const id = await onCreatePatient(name, { navigateToChart: false }); if (id) { setPatientId(id); setAppointmentId(''); } }}
+                          >
+                            <span className="combo-item-icon">+</span>
+                            <span>
+                              <span className="combo-item-label">Create new patient "{patientQuery.trim()}"</span>
+                              <span className="combo-item-desc">Add and select this patient</span>
+                            </span>
+                          </button>
+                        )}
+                        {filteredPatients.length === 0 ? (
+                          <div className="combo-empty">No patients found.</div>
+                        ) : filteredPatients.map((p) => (
+                          <button
+                            type="button"
+                            key={p.id}
+                            className="combo-item"
+                            onClick={() => { setPatientId(p.id); setAppointmentId(''); setPatientPickerOpen(false); setPatientQuery(''); }}
+                          >
+                            <span className="avatar-icon avatar-sm avatar-fill" style={{ backgroundColor: colorForPatient(p) }}>{initials(p.name)}</span>
+                            <span>
+                              <span className="combo-item-label">{displayPatientName(p)}</span>
+                              <span className="combo-item-desc">DOB {formatDateShort(p.dob)} • {p.status}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <label className="field">
               <span className="field-label">Appointment (optional)</span>
               <select className="select-input select-large" value={appointmentId} onChange={(e) => {
@@ -1496,19 +1570,19 @@ function RecordPage({
                 ))}
               </select>
             </label>
+
             <label className="field">
               <span className="field-label">Appointment type</span>
               <input
-                className="text-input"
-                placeholder="Search visit types..."
-                value={apptTypeQuery}
-                onChange={(e) => setApptTypeQuery(e.target.value)}
+                className="text-input select-large"
+                list="appointment-type-options"
+                value={appointmentType}
+                onChange={(e) => setAppointmentType(e.target.value)}
+                placeholder="Type or choose a visit type..."
               />
-              <select className="select-input select-large" value={appointmentType} onChange={(e) => setAppointmentType(e.target.value)}>
-                {filteredAppointmentTypes.length === 0 ? (
-                  <option value={appointmentType}>{appointmentType || 'No matching types'}</option>
-                ) : filteredAppointmentTypes.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              <datalist id="appointment-type-options">
+                {appointmentTypeOptions.map((t) => <option key={t} value={t} />)}
+              </datalist>
             </label>
           </div>
 
@@ -1808,7 +1882,7 @@ export default function App() {
     setAccount(next);
   }
 
-  async function handleCreatePatient(name: string) {
+  async function handleCreatePatient(name: string, opts?: { navigateToChart?: boolean }) {
     const trimmed = name.trim();
     if (!trimmed) return;
     const { date } = nowParts();
@@ -1828,7 +1902,8 @@ export default function App() {
     setData((d) => ({ ...d, patients: nextPatients }));
     await savePatients(nextPatients);
     setSelectedPatientId(patient.id);
-    navigate('patient-chart');
+    if (opts?.navigateToChart !== false) navigate('patient-chart');
+    return patient.id;
   }
 
   async function persistAppointments(nextAppointments: Appointment[]) {
@@ -2063,6 +2138,8 @@ export default function App() {
             initialAppointmentId={recordContext.appointmentId}
             onCreateEncounter={handleCreateEncounter}
             onCompleteEncounter={handleCompleteEncounter}
+            onOpenPatient={(id) => { setSelectedPatientId(id); navigate('patient-chart'); }}
+            onCreatePatient={handleCreatePatient}
           />
         )}
       </main>
