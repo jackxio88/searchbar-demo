@@ -17,14 +17,14 @@ const AVATAR_COLORS = ['#4f8f8b', '#6a8caf', '#8a7ab5', '#c97c7c', '#d2a05f', '#
 
 const FALLBACK_DATA: AppData = {
   patients: [
-    { id: 'p1', name: 'Avery Johnson', preferredName: 'Avery', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[0] },
-    { id: 'p2', name: 'Benjamin Lee', preferredName: 'Ben', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[1] },
-    { id: 'p3', name: 'Carla Mendes', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[2] },
-    { id: 'p4', name: 'David Nguyen', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[3] },
-    { id: 'p5', name: 'Elena Park', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[4] },
-    { id: 'p6', name: 'Frank Osei', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[5] },
-    { id: 'p7', name: 'Grace Kim', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[6] },
-    { id: 'p8', name: 'Henry Walsh', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[7] },
+    { id: 'p1', name: 'Avery Johnson', preferredName: 'Avery', dob: '1984-03-12', phone: '(415) 555-0142', email: 'avery.johnson@example.com', status: 'Active', lastVisit: '2026-04-28', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[0], medications: ['Lisinopril 10 mg daily', 'Atorvastatin 20 mg nightly'], diagnoses: ['Hypertension', 'Hyperlipidemia'] },
+    { id: 'p2', name: 'Benjamin Lee', preferredName: 'Ben', dob: '1991-07-25', phone: '(415) 555-0198', email: 'ben.lee@example.com', status: 'Active', lastVisit: '2026-05-02', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[1], medications: ['Albuterol inhaler as needed'], diagnoses: ['Mild intermittent asthma'] },
+    { id: 'p3', name: 'Carla Mendes', dob: '1976-11-02', phone: '(415) 555-0117', email: 'carla.mendes@example.com', status: 'New', lastVisit: '2026-05-10', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[2], medications: [], diagnoses: ['No active diagnoses documented'] },
+    { id: 'p4', name: 'David Nguyen', dob: '2001-01-19', phone: '(415) 555-0163', email: 'david.nguyen@example.com', status: 'Active', lastVisit: '2026-04-15', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[3], medications: ['Sertraline 50 mg daily'], diagnoses: ['Anxiety disorder'] },
+    { id: 'p5', name: 'Elena Park', dob: '1989-09-08', phone: '(415) 555-0134', email: 'elena.park@example.com', status: 'Inactive', lastVisit: '2025-12-03', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[4], medications: ['Levothyroxine 75 mcg daily'], diagnoses: ['Hypothyroidism'] },
+    { id: 'p6', name: 'Frank Osei', dob: '1968-05-30', phone: '(415) 555-0181', email: 'frank.osei@example.com', status: 'Active', lastVisit: '2026-05-06', primaryProvider: 'Dr. Sofia Ramirez', avatarColor: AVATAR_COLORS[5], medications: ['Metformin 500 mg twice daily'], diagnoses: ['Type 2 diabetes', 'Hyperlipidemia'] },
+    { id: 'p7', name: 'Grace Kim', dob: '1995-02-14', phone: '(415) 555-0129', email: 'grace.kim@example.com', status: 'Active', lastVisit: '2026-05-12', primaryProvider: 'Dr. Maya Patel', avatarColor: AVATAR_COLORS[6], medications: [], diagnoses: ['Seasonal allergies'] },
+    { id: 'p8', name: 'Henry Walsh', dob: '1959-12-21', phone: '(415) 555-0175', email: 'henry.walsh@example.com', status: 'Active', lastVisit: '2026-04-30', primaryProvider: 'Dr. James Carter', avatarColor: AVATAR_COLORS[7], medications: ['Amlodipine 5 mg daily', 'Aspirin 81 mg daily'], diagnoses: ['Hypertension', 'Coronary artery disease'] },
   ],
   appointments: [
     { id: 'a1', patientId: 'p1', patientName: 'Avery Johnson', date: '2026-05-14', time: '09:00', durationMin: 30, type: 'Follow-up', provider: 'Dr. Maya Patel', status: 'Confirmed', encounterId: 'e1' },
@@ -226,7 +226,7 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   const rows: Row[] = [];
   contextualActions.forEach((a) => rows.push({ key: `ctx-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: a.payload, section: 'context' }));
   actionMatches.forEach((a) => rows.push({ key: `a-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: { kind: 'action', page: a.page }, section: 'actions' }));
-  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • ${p.primaryProvider}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
+  patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • DOB ${formatDateShort(p.dob)}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
   if (canCreatePatient) {
     const name = query.trim();
     rows.push({ key: `create-${name.toLowerCase()}`, label: `Create new patient "${name}"`, description: 'Add a new patient record', icon: '+', kind: 'create', payload: { kind: 'create-patient', name }, section: 'patients' });
@@ -527,7 +527,7 @@ function HomePage({ accountName, practiceName, patients, appointments, onSelect,
                 </div>
                 <div className="upcoming-main">
                   <button className="appt-patient-link" onClick={() => onOpenPatient(a.patientId)}>{nameFor(a.patientId)}</button>
-                  <div className="appt-meta">{a.type} • {a.provider}</div>
+                  <div className="appt-meta">{a.type}</div>
                 </div>
                 <div className="upcoming-actions">
                   <StatusPill status={a.status} />
@@ -568,7 +568,7 @@ function SchedulePage({
   const year = base.getFullYear();
   const month = base.getMonth();
   const [selectedDay, setSelectedDay] = useState(todayKey);
-  const [patientFilter, setPatientFilter] = useState<string>(focusPatientId || 'all');
+  const [patientFilter, setPatientFilter] = useState<string>('all');
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({
     patientId: patients[0]?.id || '',
@@ -576,12 +576,11 @@ function SchedulePage({
     time: '09:00',
     durationMin: 30,
     type: 'Follow-up',
-    provider: 'Dr. Maya Patel',
     status: 'Scheduled' as Appointment['status'],
   });
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (focusPatientId) { setPatientFilter(focusPatientId); setForm((f) => ({ ...f, patientId: focusPatientId })); } }, [focusPatientId]);
+  useEffect(() => { if (focusPatientId) { setForm((f) => ({ ...f, patientId: focusPatientId })); } }, [focusPatientId]);
   useEffect(() => { if (!form.patientId && patients[0]) setForm((f) => ({ ...f, patientId: patients[0].id })); }, [patients, form.patientId]);
   useEffect(() => {
     if (initialDraftDate) {
@@ -614,7 +613,7 @@ function SchedulePage({
     e.preventDefault();
     if (!form.patientId) return;
     setSaving(true);
-    await onCreateAppointment({ ...form });
+    await onCreateAppointment({ ...form, provider: 'Practice' });
     setSaving(false);
     setShowNew(false);
     setSelectedDay(form.date);
@@ -657,7 +656,6 @@ function SchedulePage({
             <label className="field"><span className="field-label">Time</span><input className="text-input" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} required /></label>
             <label className="field"><span className="field-label">Duration (min)</span><input className="text-input" type="number" min={10} step={5} value={form.durationMin} onChange={(e) => setForm({ ...form, durationMin: Number(e.target.value) })} /></label>
             <label className="field"><span className="field-label">Type</span><input className="text-input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="e.g. Follow-up" /></label>
-            <label className="field"><span className="field-label">Provider</span><input className="text-input" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} /></label>
             <div className="new-appt-actions">
               <button type="submit" className="btn-primary" disabled={saving || !form.patientId}>{saving ? 'Saving...' : 'Create appointment'}</button>
               <button type="button" className="btn-ghost" onClick={() => setShowNew(false)}>Cancel</button>
@@ -722,7 +720,7 @@ function SchedulePage({
                     <button className="appt-patient-link" onClick={() => onOpenPatient(a.patientId)}>{a.patientName}</button>
                     <StatusPill status={a.status} />
                   </div>
-                  <div className="appt-meta">{a.type} • {a.provider}</div>
+                  <div className="appt-meta">{a.type}</div>
                   <div className="appt-actions">
                     <button className="btn-secondary btn-small" onClick={() => onOpenRecord(a.id)}>
                       <span className="record-dot-inline" /> Record visit
@@ -861,7 +859,7 @@ function PatientsPage({
               <div className="patient-table-head">
                 <span>Patient</span>
                 <span>Status</span>
-                <span>Primary provider</span>
+                <span>DOB</span>
                 <span>Last visit</span>
                 <span>Next appointment</span>
               </div>
@@ -877,7 +875,7 @@ function PatientsPage({
                       </span>
                     </span>
                     <span><StatusPill status={p.status} /></span>
-                    <span className="table-muted">{p.primaryProvider}</span>
+                    <span className="table-muted">{formatDateShort(p.dob)}</span>
                     <span className="table-muted">{formatDateShort(p.lastVisit)}</span>
                     <span className="table-muted">{next ? `${formatDateShort(next.date)} ${formatTime(next.time)}` : '—'}</span>
                   </button>
@@ -1046,7 +1044,6 @@ function PatientChartPage({
                 <div className="detail-field"><span className="detail-label">Date of birth</span><span className="detail-value">{formatDateShort(patient.dob)}</span></div>
                 <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{patient.phone || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{patient.email || '—'}</span></div>
-                <div className="detail-field"><span className="detail-label">Primary provider</span><span className="detail-value">{patient.primaryProvider}</span></div>
                 <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{patient.status}</span></div>
                 <div className="detail-field"><span className="detail-label">Last visit</span><span className="detail-value">{formatDateShort(patient.lastVisit)}</span></div>
                 <div className="detail-field"><span className="detail-label">Avatar color</span><span className="detail-value"><span className="color-swatch" style={{ backgroundColor: colorForPatient(patient) }} /> {colorForPatient(patient)}</span></div>
@@ -1058,7 +1055,6 @@ function PatientChartPage({
                 <label className="field"><span className="field-label">Date of birth</span><input className="text-input" type="date" value={draft.dob} onChange={(e) => setDraft({ ...draft, dob: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Phone</span><input className="text-input" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Email</span><input className="text-input" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
-                <label className="field"><span className="field-label">Primary provider</span><input className="text-input" value={draft.primaryProvider} onChange={(e) => setDraft({ ...draft, primaryProvider: e.target.value })} /></label>
                 <label className="field"><span className="field-label">Status</span>
                   <select className="select-input" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as Patient['status'] })}>
                     <option value="Active">Active</option>
@@ -1276,6 +1272,7 @@ function NotesPage({ notes, patients }: { notes: Note[]; patients: Patient[] }) 
 function RecordPage({
   patients,
   appointments,
+  encounters,
   initialPatientId,
   initialAppointmentId,
   onCreateEncounter,
@@ -1283,6 +1280,7 @@ function RecordPage({
 }: {
   patients: Patient[];
   appointments: Appointment[];
+  encounters: Encounter[];
   initialPatientId: string | null;
   initialAppointmentId: string | null;
   onCreateEncounter: (input: { patientId: string; appointmentId?: string }) => Promise<Encounter>;
@@ -1295,6 +1293,8 @@ function RecordPage({
   const [elapsed, setElapsed] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [currentEncounterId, setCurrentEncounterId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'previous' | 'demographics' | 'medications' | 'diagnoses'>('previous');
+  const [notepad, setNotepad] = useState('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
@@ -1312,9 +1312,7 @@ function RecordPage({
   }, [appointments, patientId]);
 
   useEffect(() => {
-    // if selected appointment doesn't belong to patient, clear it (unless it was the initial one just set)
     if (appointmentId && !patientAppointments.some((a) => a.id === appointmentId)) {
-      // keep if it matches initial and patient matches; otherwise clear
       const appt = appointments.find((a) => a.id === appointmentId);
       if (!appt || appt.patientId !== patientId) setAppointmentId('');
     }
@@ -1337,13 +1335,11 @@ function RecordPage({
   async function startRecording() {
     setError(null);
     if (!patientId) { setError('Please select a patient.'); return; }
-    // Create encounter on record press (and ensure appointment link exists via handler)
     let encounterId: string | null = null;
     try {
       const encounter = await onCreateEncounter({ patientId, appointmentId: appointmentId || undefined });
       encounterId = encounter.id;
       setCurrentEncounterId(encounter.id);
-      // If handler created/linked an appointment, sync local selection
       if (encounter.appointmentId) setAppointmentId(encounter.appointmentId);
     } catch {
       setError('Could not create encounter. Please try again.');
@@ -1351,7 +1347,6 @@ function RecordPage({
     }
 
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      // Still count as "recording started" in terms of encounter, but show mic unavailable.
       setStatus('error');
       setError('Microphone recording is not available in this browser. An encounter was created, but audio could not be captured.');
       if (encounterId) await onCompleteEncounter(encounterId, 1);
@@ -1397,13 +1392,27 @@ function RecordPage({
 
   const selectedPatient = patients.find((p) => p.id === patientId);
   const selectedAppointment = appointments.find((a) => a.id === appointmentId);
+  const previousEncounter = useMemo(() => {
+    const list = encounters
+      .filter((e) => e.patientId === patientId && e.id !== currentEncounterId)
+      .slice()
+      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    return list[0] || null;
+  }, [encounters, patientId, currentEncounterId]);
+
+  const tabs: { id: typeof activeTab; label: string }[] = [
+    { id: 'previous', label: 'Previous visit' },
+    { id: 'demographics', label: 'Demographics' },
+    { id: 'medications', label: 'Medications' },
+    { id: 'diagnoses', label: 'Diagnoses' },
+  ];
 
   return (
     <div className="page">
       <div className="page-header">
         <div>
           <h1 className="page-title">Record a session</h1>
-          <p className="page-subtitle">Choose a patient and capture a visit recording. Recording creates an encounter in the patient chart.</p>
+          <p className="page-subtitle">Start a visit recording and create an encounter for the patient chart.</p>
         </div>
       </div>
 
@@ -1476,6 +1485,88 @@ function RecordPage({
             </div>
           )}
 
+          <div className="record-context-panel">
+            <div className="panel-header-row record-context-header">
+              <div>
+                <span className="panel-title">Patient context</span>
+                <span className="panel-subtle"> • Relevant details for this visit</span>
+              </div>
+            </div>
+            <div className="record-tabs" role="tablist" aria-label="Patient context">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={activeTab === t.id}
+                  className={`record-tab ${activeTab === t.id ? 'active' : ''}`}
+                  onClick={() => setActiveTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div className="record-tab-body">
+              {!selectedPatient ? (
+                <div className="muted">Select a patient to view details.</div>
+              ) : activeTab === 'previous' ? (
+                previousEncounter ? (
+                  <div className="context-card">
+                    <div className="context-card-top">
+                      <span className="context-card-title">{previousEncounter.type}</span>
+                      <span className="table-muted">{formatDateShort(previousEncounter.date)} • {formatTime(previousEncounter.time)}</span>
+                    </div>
+                    <div className="context-card-meta">{previousEncounter.durationMin} min • {previousEncounter.status}</div>
+                    <p className="context-card-body">{previousEncounter.summary}</p>
+                  </div>
+                ) : (
+                  <div className="muted">No previous visit on record for this patient.</div>
+                )
+              ) : activeTab === 'demographics' ? (
+                <div className="detail-grid compact record-detail-grid">
+                  <div className="detail-field"><span className="detail-label">Name</span><span className="detail-value">{selectedPatient.name}</span></div>
+                  <div className="detail-field"><span className="detail-label">Preferred name</span><span className="detail-value">{selectedPatient.preferredName || '—'}</span></div>
+                  <div className="detail-field"><span className="detail-label">DOB</span><span className="detail-value">{formatDateShort(selectedPatient.dob)}</span></div>
+                  <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{selectedPatient.status}</span></div>
+                  <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{selectedPatient.phone || '—'}</span></div>
+                  <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{selectedPatient.email || '—'}</span></div>
+                </div>
+              ) : activeTab === 'medications' ? (
+                (selectedPatient.medications && selectedPatient.medications.length > 0) ? (
+                  <ul className="context-list">
+                    {selectedPatient.medications.map((m, i) => <li key={i}>{m}</li>)}
+                  </ul>
+                ) : (
+                  <div className="muted">No medications documented.</div>
+                )
+              ) : (
+                (selectedPatient.diagnoses && selectedPatient.diagnoses.length > 0) ? (
+                  <ul className="context-list">
+                    {selectedPatient.diagnoses.map((d, i) => <li key={i}>{d}</li>)}
+                  </ul>
+                ) : (
+                  <div className="muted">No diagnoses documented.</div>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="record-notepad">
+            <div className="panel-header-row">
+              <div>
+                <span className="panel-title">Notepad</span>
+                <span className="panel-subtle"> • Jot notes during the visit</span>
+              </div>
+            </div>
+            <textarea
+              className="text-input notepad-textarea"
+              placeholder="Type visit notes here..."
+              value={notepad}
+              onChange={(e) => setNotepad(e.target.value)}
+              rows={8}
+            />
+            <p className="field-hint">Demo notepad — notes here are not saved.</p>
+          </div>
+
           <p className="record-disclaimer">
             <strong>Demo only.</strong> Audio stays in your browser for this session and is not saved or uploaded. The encounter and appointment are saved to this demo workspace.
           </p>
@@ -1489,13 +1580,13 @@ function RecordPage({
                 <span className="avatar-icon avatar-lg avatar-fill" style={{ backgroundColor: colorForPatient(selectedPatient) }}>{initials(selectedPatient.name)}</span>
                 <div>
                   <div className="session-patient-name">{displayPatientName(selectedPatient)}</div>
-                  <div className="session-patient-meta">{selectedPatient.primaryProvider}</div>
+                  <div className="session-patient-meta">{selectedPatient.status} patient</div>
                 </div>
               </div>
               <div className="detail-grid compact">
                 <div className="detail-field"><span className="detail-label">DOB</span><span className="detail-value">{formatDateShort(selectedPatient.dob)}</span></div>
-                <div className="detail-field"><span className="detail-label">Status</span><span className="detail-value">{selectedPatient.status}</span></div>
-                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{selectedPatient.phone}</span></div>
+                <div className="detail-field"><span className="detail-label">Phone</span><span className="detail-value">{selectedPatient.phone || '—'}</span></div>
+                <div className="detail-field"><span className="detail-label">Email</span><span className="detail-value">{selectedPatient.email || '—'}</span></div>
                 <div className="detail-field"><span className="detail-label">Last visit</span><span className="detail-value">{formatDateShort(selectedPatient.lastVisit)}</span></div>
               </div>
               <div className="tip-box">
@@ -1906,6 +1997,7 @@ export default function App() {
           <RecordPage
             patients={data.patients}
             appointments={data.appointments}
+            encounters={data.encounters}
             initialPatientId={recordContext.patientId || selectedPatientId}
             initialAppointmentId={recordContext.appointmentId}
             onCreateEncounter={handleCreateEncounter}

@@ -9,6 +9,8 @@ export type Patient = {
   lastVisit: string;
   primaryProvider: string;
   avatarColor?: string;
+  medications?: string[];
+  diagnoses?: string[];
 };
 
 export type Appointment = {
