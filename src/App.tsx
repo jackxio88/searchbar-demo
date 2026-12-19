@@ -185,7 +185,9 @@ const SearchBox = forwardRef<SearchBoxHandle, {
     else if (e.key === 'Escape') { if (variant === 'floating') onClose?.(); else setOpen(false); }
     else if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {
       const idx = Number(e.key) - 1;
-      if (showDropdown && idx < rows.length) { e.preventDefault(); pick(rows[idx].payload); }
+      // Use number shortcuts when dropdown is open and the user hasn't typed a query,
+      // so numeric search (e.g. phone/DOB) still works while typing.
+      if (showDropdown && !query.trim() && idx < rows.length) { e.preventDefault(); pick(rows[idx].payload); }
     }
   }
 
