@@ -5,6 +5,7 @@ import { StatusPill } from '../components/StatusPill';
 import { CreatePatientModal } from '../components/CreatePatientModal';
 import { formatDateLong, formatDateShort, formatTime } from '../lib/date';
 import { colorForPatient, displayPatientName, fullNameSort, initials, patientIdentifier } from '../lib/patient';
+import { getAppointmentTypeOptions } from '../lib/appointmentTypes';
 
 export function RecordPage({
   patients,
@@ -79,11 +80,7 @@ export function RecordPage({
     return sorted.filter((p) => `${p.name} ${p.preferredName || ''} ${patientIdentifier(p)} ${p.phone}`.toLowerCase().includes(q));
   }, [patients, patientQuery]);
 
-  const appointmentTypeOptions = useMemo(() => {
-    const base = ['New patient intake', 'Follow-up', 'Annual physical', 'Telehealth consult', 'Medication review', 'Lab review', 'Care plan check-in', 'Urgent visit', 'Procedure'];
-    const fromData = appointments.map((a) => a.type).filter(Boolean);
-    return Array.from(new Set([...base, ...fromData]));
-  }, [appointments]);
+  const appointmentTypeOptions = useMemo(() => getAppointmentTypeOptions(appointments), [appointments]);
 
   const filteredTypes = useMemo(() => {
     const q = typeQuery.trim().toLowerCase();

@@ -4,6 +4,7 @@ import type { Appointment, Patient } from '../types';
 import { StatusPill } from '../components/StatusPill';
 import { buildCalendar, dayKey, formatDateLong, formatTime, localDateKey, monthLabel } from '../lib/date';
 import { fullNameSort } from '../lib/patient';
+import { getAppointmentTypeOptions } from '../lib/appointmentTypes';
 
 export function SchedulePage({
   appointments,
@@ -55,6 +56,7 @@ export function SchedulePage({
   }, [initialDraftDate, onDraftDateConsumed]);
 
   const patientName = (id: string) => patients.find((p) => p.id === id)?.name || 'Unknown patient';
+  const appointmentTypes = useMemo(() => getAppointmentTypeOptions(appointments), [appointments]);
   const filteredAppointments = useMemo(() => {
     return appointments
       .filter((a) => (patientFilter === 'all' ? true : a.patientId === patientFilter))
@@ -118,7 +120,12 @@ export function SchedulePage({
             <label className="field"><span className="field-label">Date</span><input className="text-input" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required /></label>
             <label className="field"><span className="field-label">Time</span><input className="text-input" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} required /></label>
             <label className="field"><span className="field-label">Duration (min)</span><input className="text-input" type="number" min={10} step={5} value={form.durationMin} onChange={(e) => setForm({ ...form, durationMin: Number(e.target.value) })} /></label>
-            <label className="field"><span className="field-label">Type</span><input className="text-input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="e.g. Follow-up" /></label>
+            <label className="field"><span className="field-label">Type</span>
+              <input className="text-input" list="appointment-type-options" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} placeholder="Type or choose a visit type..." />
+              <datalist id="appointment-type-options">
+                {appointmentTypes.map((type) => <option key={type} value={type} />)}
+              </datalist>
+            </label>
             <div className="new-appt-actions">
               <button type="submit" className="btn-primary" disabled={saving || !form.patientId}>{saving ? 'Saving...' : 'Create appointment'}</button>
               <button type="button" className="btn-ghost" onClick={() => setShowNew(false)}>Cancel</button>
