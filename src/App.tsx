@@ -219,19 +219,17 @@ const SearchBox = forwardRef<SearchBoxHandle, {
     if (words.length === 0 || words.length > 3) return false;
     const first = words[0].toLowerCase();
     if (['who', 'what', 'where', 'when', 'why', 'how'].includes(first)) return false;
-    // avoid duplicate when an exact patient name match already exists
-    const exists = patients.some((p) => p.name.toLowerCase() === raw.toLowerCase() || (p.preferredName || '').toLowerCase() === raw.toLowerCase());
-    return !exists;
-  }, [query, patients]);
+    return true;
+  }, [query]);
 
-  type Row = { key: string; label: string; description: string; icon: string; kind: 'action' | 'patient' | 'chatbot' | 'create'; payload: SearchSelection; section: 'context' | 'actions' | 'patients' | 'create' | 'chatbot' };
+  type Row = { key: string; label: string; description: string; icon: string; kind: 'action' | 'patient' | 'chatbot' | 'create'; payload: SearchSelection; section: 'context' | 'actions' | 'patients' | 'chatbot' };
   const rows: Row[] = [];
   contextualActions.forEach((a) => rows.push({ key: `ctx-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: a.payload, section: 'context' }));
   actionMatches.forEach((a) => rows.push({ key: `a-${a.id}`, label: a.label, description: a.description, icon: a.icon, kind: 'action', payload: { kind: 'action', page: a.page }, section: 'actions' }));
   patientMatches.forEach((p) => rows.push({ key: `p-${p.id}`, label: displayPatientName(p), description: `${p.status} patient • ${p.primaryProvider}`, icon: initials(p.name), kind: 'patient', payload: { kind: 'patient', patientId: p.id }, section: 'patients' }));
   if (canCreatePatient) {
     const name = query.trim();
-    rows.push({ key: `create-${name.toLowerCase()}`, label: `Create new patient "${name}"`, description: 'Add a new patient record', icon: '+', kind: 'create', payload: { kind: 'create-patient', name }, section: 'create' });
+    rows.push({ key: `create-${name.toLowerCase()}`, label: `Create new patient "${name}"`, description: 'Add a new patient record', icon: '+', kind: 'create', payload: { kind: 'create-patient', name }, section: 'patients' });
   }
   rows.push({ key: 'chatbot', label: query.trim() ? `Ask Chatbot: "${query.trim()}"` : 'Ask Chatbot anything', description: 'Get help with a question (demo stub)', icon: '✦', kind: 'chatbot', payload: { kind: 'chatbot', query: query.trim() }, section: 'chatbot' });
 
@@ -277,7 +275,6 @@ const SearchBox = forwardRef<SearchBoxHandle, {
   const contextRows = rows.filter((r) => r.section === 'context');
   const actionRows = rows.filter((r) => r.section === 'actions');
   const patientRows = rows.filter((r) => r.section === 'patients');
-  const createRows = rows.filter((r) => r.section === 'create');
   const chatbotRows = rows.filter((r) => r.section === 'chatbot');
 
   const renderRow = (row: Row) => {
@@ -355,13 +352,6 @@ const SearchBox = forwardRef<SearchBoxHandle, {
             </div>
           )}
 
-          {createRows.length > 0 && (
-            <div className="search-section">
-              <div className="search-section-title">Create</div>
-              {createRows.map(renderRow)}
-            </div>
-          )}
-
           {chatbotRows.length > 0 && (
             <div className="search-section">
               <div className="search-section-title">Chatbot</div>
@@ -369,7 +359,7 @@ const SearchBox = forwardRef<SearchBoxHandle, {
             </div>
           )}
 
-          {actionRows.length === 0 && patientRows.length === 0 && contextRows.length === 0 && createRows.length === 0 && (
+          {actionRows.length === 0 && patientRows.length === 0 && contextRows.length === 0 && (
             <div className="search-empty">No matching actions or patients. You can still ask Chatbot.</div>
           )}
 
@@ -477,7 +467,24 @@ function AccountSettings({ account, onSave, onReset, onClose }: { account: Accou
   );
 }
 
-function HomePage({ accountName, practiceName, patients, onSelect, searchRef }: { accountName: string; practiceName: string; patients: Patient[]; onSelect: (sel: SearchSelection) => void; searchRef: React.RefObject<SearchBoxHandle | null>; }) {
+function HomePage({ accountName, practiceName, patients, appointments, onSelect, searchRef, onOpenRecordForAppointment, onOpenPatient }: { accountName: string; practiceName: string; patients: Patient[]; appointments: Appointment[]; onSelect: (sel: SearchSelection) => void; searchRef: React.RefObject<SearchBoxHandle | null>; onOpenRecordForAppointment: (appointmentId: string) => void; onOpenPatient: (patientId: string) => void; }) {
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const upcoming = appointments
+    .filter((a) => {
+      if (a.date !== todayKey) return false;
+      const [h, m] = a.time.split(':').map(Number);
+      return (h * 60 + m) >= nowMinutes && a.status !== 'Completed' && a.status !== 'Cancelled';
+    })
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .slice(0, 6);
+
+  const nameFor = (id: string) => {
+    const p = patients.find((pp) => pp.id === id);
+    return p ? displayPatientName(p) : 'Unknown patient';
+  };
+
   return (
     <div className="home-page">
       <div className="home-ambient" aria-hidden="true">
@@ -491,35 +498,46 @@ function HomePage({ accountName, practiceName, patients, onSelect, searchRef }: 
           <br />
           <span className="greeting-sub">What do you want to do?</span>
         </h1>
-        <p className="greeting-lead">Find a patient, jump to an action, or ask the assistant.</p>
       </div>
 
       <div className="home-search-wrap">
         <SearchBox ref={searchRef} variant="hero" patients={patients} onSelect={onSelect} page="home" />
       </div>
 
-      <div className="quick-actions">
-        <button className="quick-card" onClick={() => onSelect({ kind: 'action', page: 'record' })}>
-          <span className="quick-icon quick-icon-record">●</span>
-          <span className="quick-label">Record a session</span>
-          <span className="quick-desc">Capture visit audio</span>
-        </button>
-        <button className="quick-card" onClick={() => onSelect({ kind: 'action', page: 'schedule' })}>
-          <span className="quick-icon">▦</span>
-          <span className="quick-label">Open the schedule</span>
-          <span className="quick-desc">View appointments</span>
-        </button>
-        <button className="quick-card" onClick={() => onSelect({ kind: 'action', page: 'patients' })}>
-          <span className="quick-icon">☺</span>
-          <span className="quick-label">Go to patients</span>
-          <span className="quick-desc">Find a patient record</span>
-        </button>
-        <button className="quick-card" onClick={() => onSelect({ kind: 'action', page: 'notes' })}>
-          <span className="quick-icon">✎</span>
-          <span className="quick-label">Go to notes</span>
-          <span className="quick-desc">Review documentation</span>
-        </button>
-      </div>
+      <section className="home-upcoming panel">
+        <div className="panel-header-row">
+          <div>
+            <span className="panel-title">Upcoming sessions</span>
+            <span className="panel-subtle"> • Later today</span>
+          </div>
+          <button className="btn-ghost btn-small" onClick={() => onSelect({ kind: 'action', page: 'schedule' })}>Open schedule</button>
+        </div>
+        {upcoming.length === 0 ? (
+          <div className="empty-state small">
+            <div className="empty-title">No more sessions today</div>
+            <div className="empty-text">You're all caught up for today.</div>
+          </div>
+        ) : (
+          <div className="upcoming-list">
+            {upcoming.map((a) => (
+              <div key={a.id} className="upcoming-item">
+                <div className="upcoming-time-col">
+                  <div className="upcoming-time">{formatTime(a.time)}</div>
+                  <div className="upcoming-duration">{a.durationMin} min</div>
+                </div>
+                <div className="upcoming-main">
+                  <button className="appt-patient-link" onClick={() => onOpenPatient(a.patientId)}>{nameFor(a.patientId)}</button>
+                  <div className="appt-meta">{a.type} • {a.provider}</div>
+                </div>
+                <div className="upcoming-actions">
+                  <StatusPill status={a.status} />
+                  <button className="btn-secondary btn-small" onClick={() => onOpenRecordForAppointment(a.id)}>Record</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -1754,12 +1772,6 @@ export default function App() {
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           </button>
           <button className="brand" onClick={() => navigate('home')} aria-label="Go to home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v18M3 12h18" />
-                <path d="M7 7c1.5-1.5 3.2-2.2 5-2.2s3.5.7 5 2.2M7 17c1.5 1.5 3.2 2.2 5 2.2s3.5-.7 5-2.2" />
-              </svg>
-            </span>
             <span className="brand-name">Searchbar Demo</span>
           </button>
         </div>
@@ -1808,7 +1820,7 @@ export default function App() {
 
       <main className="main">
 
-        {page === 'home' && <HomePage accountName={account.displayName} practiceName={account.practiceName} patients={data.patients} onSelect={handleSearchSelect} searchRef={homeSearchRef} />}
+        {page === 'home' && <HomePage accountName={account.displayName} practiceName={account.practiceName} patients={data.patients} appointments={data.appointments} onSelect={handleSearchSelect} searchRef={homeSearchRef} onOpenRecordForAppointment={openRecordForAppointment} onOpenPatient={openPatientChart} />}
         {page === 'schedule' && (
           <SchedulePage
             appointments={data.appointments}
@@ -1853,7 +1865,7 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span>© 2026 {account.practiceName} (demo)</span>
+        <span>{account.practiceName}</span>
         <span className="footer-dot">•</span>
         <span>Searchbar Demo</span>
       </footer>
